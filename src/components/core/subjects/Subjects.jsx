@@ -32,6 +32,8 @@ const tableColumns = [
   "SNO",
   "Name",
   "Slug",
+  "Questions / Set",
+  "Durations",
   "Created At",
   "Updated At",
   "Action",
@@ -198,6 +200,14 @@ function Subjects() {
                     {subject.name}
                   </TD>
                   <TD className="text-text text-sm">{subject.slug}</TD>
+                  <TD className="text-text text-sm">
+                    {subject.questionsPerSet ?? "-"}
+                  </TD>
+                  <TD className="text-text text-sm">
+                    {subject.durationOptions?.length
+                      ? `${subject.durationOptions.join(" / ")} min`
+                      : "-"}
+                  </TD>
                   <TD className="text-text text-sm">
                     {moment(subject.createdAt).format("DD MMM YYYY, hh:mm A")}
                   </TD>

@@ -14,7 +14,7 @@ import ChapterQuizOverview from "./ChapterQuizOverview";
 import ManageQuizModal from "./ManageQuizModal";
 
 // A chapter has a single quiz; its questions are managed in QuestionsSection
-function QuizSection({ chapterId, chapterName }) {
+function QuizSection({ chapterId, chapterName, subject }) {
   const queryClient = useQueryClient();
   const [showManageModal, setShowManageModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -129,6 +129,7 @@ function QuizSection({ chapterId, chapterName }) {
         onClose={() => setShowManageModal(false)}
         chapterId={chapterId}
         chapterName={chapterName}
+        subject={subject}
         quiz={quiz}
         loading={isSaving}
         onSubmit={handleSave}

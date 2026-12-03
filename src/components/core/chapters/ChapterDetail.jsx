@@ -66,7 +66,11 @@ function ChapterDetail() {
           {selectedTab === 1 && <KeywordSection chapterId={chapterId} />}
           {selectedTab === 2 && (
             <>
-              <QuizSection chapterId={chapterId} chapterName={chapter?.name} />
+              <QuizSection
+                chapterId={chapterId}
+                chapterName={chapter?.name}
+                subject={chapter?.subject}
+              />
               <QuestionsSection chapterId={chapterId} />
             </>
           )}

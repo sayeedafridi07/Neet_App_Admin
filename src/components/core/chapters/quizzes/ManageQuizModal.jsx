@@ -20,7 +20,14 @@ const initialState = {
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Form Component ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-const Form = ({ formData, setFormData, errors, setErrors, showTitle }) => {
+const Form = ({
+  formData,
+  setFormData,
+  errors,
+  setErrors,
+  showTitle,
+  subject,
+}) => {
   function handleOnChange(event) {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -54,18 +61,36 @@ const Form = ({ formData, setFormData, errors, setErrors, showTitle }) => {
           error={errors.description}
           showLength
         />
-        <CustomInputField
-          label="Duration (minutes)"
-          isMandatory={showTitle}
-          name="durationMinutes"
-          type="number"
-          value={formData.durationMinutes}
-          onChange={handleOnChange}
-          placeholder={
-            showTitle ? "e.g. 180" : "Leave empty for no time limit"
-          }
-          error={errors.durationMinutes}
-        />
+        {showTitle ? (
+          <CustomInputField
+            label="Duration (minutes)"
+            isMandatory={true}
+            name="durationMinutes"
+            type="number"
+            value={formData.durationMinutes}
+            onChange={handleOnChange}
+            placeholder="e.g. 180"
+            error={errors.durationMinutes}
+          />
+        ) : (
+          // Chapter practice uses the subject's configuration (read-only)
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <CustomInputField
+              label="Duration Options (minutes)"
+              value={
+                subject?.durationOptions?.length
+                  ? subject.durationOptions.join(" / ")
+                  : "Not configured"
+              }
+              disabled
+            />
+            <CustomInputField
+              label="Questions per Set"
+              value={subject?.questionsPerSet ?? "Not configured"}
+              disabled
+            />
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <CustomInputField
             label="Correct"
@@ -108,6 +133,7 @@ const ModalContent = ({
   loading,
   onSubmit,
   quiz,
+  subject,
   type = "CHAPTER",
 }) => {
   const isEdit = !!quiz;
@@ -139,7 +165,9 @@ const ModalContent = ({
       description: isEdit
         ? description.trim()
         : description.trim() || undefined,
-      durationMinutes: durationMinutes === "" ? undefined : durationMinutes,
+      // Chapter practice duration comes from the subject, chosen at start
+      durationMinutes:
+        !isTestSeries || durationMinutes === "" ? undefined : durationMinutes,
     };
     const result = isTestSeries
       ? (isEdit ? updateTestSeriesQuizSchema : createTestSeriesQuizSchema)
@@ -205,6 +233,7 @@ const ModalContent = ({
           errors={errors}
           setErrors={setErrors}
           showTitle={isTestSeries}
+          subject={subject}
         />
         <div className="mt-8 flex flex-row items-center justify-end space-x-4 px-4">
           <CustomButton

@@ -11,6 +11,8 @@ import Icon from "../../common/Icon";
 const initialState = {
   name: "",
   order: "1",
+  questionsPerSet: "",
+  durationOptions: ["", ""],
 };
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Form Component ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -19,6 +21,19 @@ const Form = ({ formData, setFormData, errors, setErrors }) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
+  }
+
+  function handleDurationChange(index, value) {
+    setFormData((prev) => {
+      const durationOptions = [...prev.durationOptions];
+      durationOptions[index] = value;
+      return { ...prev, durationOptions };
+    });
+    setErrors((prev) => ({
+      ...prev,
+      durationOptions: "",
+      [`durationOptions.${index}`]: "",
+    }));
   }
 
   return (
@@ -45,6 +60,34 @@ const Form = ({ formData, setFormData, errors, setErrors }) => {
           placeholder="e.g. 1"
           error={errors.order}
         />
+        <CustomInputField
+          label="Questions per Set"
+          isMandatory={true}
+          name="questionsPerSet"
+          type="number"
+          value={formData.questionsPerSet}
+          onChange={handleOnChange}
+          placeholder="e.g. 45"
+          error={errors.questionsPerSet}
+        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {[0, 1].map((index) => (
+            <CustomInputField
+              key={index}
+              label={`Duration Option ${index + 1} (minutes)`}
+              isMandatory={true}
+              name={`durationOptions.${index}`}
+              type="number"
+              value={formData.durationOptions[index]}
+              onChange={(e) => handleDurationChange(index, e.target.value)}
+              placeholder={index === 0 ? "e.g. 60" : "e.g. 80"}
+              error={
+                errors[`durationOptions.${index}`] ||
+                (index === 1 ? errors.durationOptions : "")
+              }
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -55,7 +98,17 @@ const ModalContent = ({ onClose, data, loading, onSubmit }) => {
   const isEditMode = !!data;
 
   const [formData, setFormData] = useState(() =>
-    data ? { name: data.name || "", order: data.order ?? "" } : initialState,
+    data
+      ? {
+          name: data.name || "",
+          order: data.order ?? "",
+          questionsPerSet: data.questionsPerSet ?? "",
+          durationOptions: [
+            String(data.durationOptions?.[0] ?? ""),
+            String(data.durationOptions?.[1] ?? ""),
+          ],
+        }
+      : initialState,
   );
   const [errors, setErrors] = useState({});
 
