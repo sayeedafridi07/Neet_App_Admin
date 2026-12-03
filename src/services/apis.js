@@ -162,3 +162,7 @@ export const subscriptionPlanEndpoints = {
   SUBSCRIPTIONS_API: "/subscriptions",
   PAYMENTS_API: "/subscriptions/payments",
 };
+
+export const supportEndpoints = {
+  SUPPORT_TICKETS_API: "/support/tickets",
+};

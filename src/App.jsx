@@ -10,6 +10,7 @@ import Student from "./components/core/student/Student";
 import Subjects from "./components/core/subjects/Subjects";
 import TestSeries from "./components/core/test-series/TestSeries";
 import TestSeriesDetail from "./components/core/test-series/TestSeriesDetail";
+import SupportTickets from "./components/core/support/SupportTickets";
 import Subscriptions from "./components/core/subscriptions/Subscriptions";
 import Layout from "./components/layout/Layout";
 import { usePermissions } from "./hooks/usePermissions";
@@ -61,6 +62,8 @@ function App() {
         <Route path="test-series/:quizId" element={<TestSeriesDetail />} />
 
         <Route path="subscriptions" element={<Subscriptions />} />
+
+        <Route path="support" element={<SupportTickets />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

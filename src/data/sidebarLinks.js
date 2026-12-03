@@ -50,6 +50,12 @@ export const sidebarLinks = [
     path: "subscriptions",
     icon: "CreditCard",
   },
+  {
+    id: 9,
+    name: "Support Tickets",
+    path: "support",
+    icon: "LifeBuoy",
+  },
   // {
   //   id: 4,
   //   name: "Audio Lectures",
