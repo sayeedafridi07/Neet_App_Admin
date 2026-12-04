@@ -12,7 +12,7 @@ function Pagination({
   onPageChange,
   rowsPerPage,
   setRowsPerPage,
-  rowsPerPageOptions = [5, 10, 15, 20, 50, 100],
+  rowsPerPageOptions = [5, 10, 15, 20, 50, 100, 500],
   totalRows,
 }) {
   // if (totalPages <= 1) return null;
@@ -90,13 +90,15 @@ function Pagination({
               disabled={false}
             />
           </div>
-          <span className="text-textSecondary text-sm font-medium">entries</span>
+          <span className="text-textSecondary text-sm font-medium">
+            entries
+          </span>
         </div>
 
         {/* Count display */}
         <div className="text-textSecondary text-sm">
-          Showing <span className="text-text font-medium">{startRow}</span>{" "}
-          to <span className="text-text font-medium">{endRow}</span> of{" "}
+          Showing <span className="text-text font-medium">{startRow}</span> to{" "}
+          <span className="text-text font-medium">{endRow}</span> of{" "}
           <span className="text-text font-medium">{totalRows}</span> results
         </div>
       </div>
@@ -107,7 +109,7 @@ function Pagination({
         <button
           onClick={() => handleClick(1)}
           disabled={currentPage === 1}
-          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-surface"
+          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section disabled:hover:border-border disabled:hover:bg-surface flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
           title="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
@@ -117,7 +119,7 @@ function Pagination({
         <button
           onClick={() => handleClick(currentPage - 1)}
           disabled={currentPage === 1}
-          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-surface"
+          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section disabled:hover:border-border disabled:hover:bg-surface flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
           title="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -145,7 +147,7 @@ function Pagination({
               >
                 {page}
               </button>
-            )
+            ),
           )}
         </div>
 
@@ -153,7 +155,7 @@ function Pagination({
         <button
           onClick={() => handleClick(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-surface"
+          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section disabled:hover:border-border disabled:hover:bg-surface flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
           title="Next page"
         >
           <ChevronRight className="h-4 w-4" />
@@ -163,7 +165,7 @@ function Pagination({
         <button
           onClick={() => handleClick(totalPages)}
           disabled={currentPage === totalPages}
-          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-surface"
+          className="border-border bg-surface text-textSecondary hover:border-primary hover:bg-section disabled:hover:border-border disabled:hover:bg-surface flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
           title="Last page"
         >
           <ChevronsRight className="h-4 w-4" />
