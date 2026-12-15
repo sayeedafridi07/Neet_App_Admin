@@ -4,6 +4,7 @@ import moment from "moment";
 import { useState } from "react";
 import { getSupportTickets } from "../../../services/operations/supportAPI";
 import Dropdown from "../../common/Dropdown";
+import Icon from "../../common/Icon";
 import Pagination from "../../common/Pagination";
 import SearchInput from "../../common/SearchInput";
 import {
@@ -35,6 +36,7 @@ const tableColumns = [
   "Replied",
   "Created At",
   "Updated At",
+  "Actions",
 ];
 
 function SupportTickets() {
@@ -128,11 +130,7 @@ function SupportTickets() {
             {tableHead}
             <TBody>
               {tickets.map((ticket, index) => (
-                <TR
-                  key={ticket.id}
-                  onClick={() => setSelectedId(ticket.id)}
-                  className="cursor-pointer hover:bg-gray-50"
-                >
+                <TR key={ticket.id}>
                   <TD>{(page - 1) * limit + index + 1}</TD>
                   <TD className="text-text font-mono text-xs whitespace-nowrap">
                     {ticket.id}
@@ -147,12 +145,10 @@ function SupportTickets() {
                     {categoryLabels[ticket.category] || ticket.category}
                   </TD>
                   <TD className="text-text text-sm">
-                    {/* Read-only; clicks stay here so scrolling doesn't open the modal */}
                     <textarea
                       readOnly
                       rows={3}
                       value={ticket.message}
-                      onClick={(e) => e.stopPropagation()}
                       className="text-text min-h-16 w-64 resize-y rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none"
                     />
                   </TD>
@@ -167,6 +163,19 @@ function SupportTickets() {
                   </TD>
                   <TD className="text-text text-sm">
                     {moment(ticket.updatedAt).format("DD MMM YYYY, hh:mm A")}
+                  </TD>
+                  <TD>
+                    <button
+                      onClick={() => setSelectedId(ticket.id)}
+                      className="group hover:bg-primary/10 cursor-pointer rounded-full p-2 transition"
+                      title="View Ticket"
+                    >
+                      <Icon
+                        name="Eye"
+                        size={20}
+                        className="group-hover:text-primary/80 text-text"
+                      />
+                    </button>
                   </TD>
                 </TR>
               ))}

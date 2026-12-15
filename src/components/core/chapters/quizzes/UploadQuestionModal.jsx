@@ -1,17 +1,78 @@
 import { useState } from "react";
-import Icon from "../../../common/Icon";
+import toast from "react-hot-toast";
+import excelIcon from "../../../../assets/images/file.png";
 import CustomButton from "../../../common/CustomButton";
 import FileDropzone from "../../../common/FileDropzone";
-import excelIcon from "../../../../assets/images/file.png";
-import toast from "react-hot-toast";
+import Icon from "../../../common/Icon";
+
+// One number in the result summary, e.g. "3 Imported"
+const SummaryBox = ({ label, value, className }) => (
+  <div className={`flex-1 rounded-xl border p-4 text-center ${className}`}>
+    <p className="text-2xl font-semibold">{value}</p>
+    <p className="text-sm">{label}</p>
+  </div>
+);
+
+// Shown after the upload: how many questions were imported and why the
+// others were skipped
+const ImportResult = ({ result }) => {
+  const skipped = result.skipped ?? [];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-3">
+        <SummaryBox
+          label="Total"
+          value={result.total}
+          className="text-text border-gray-200"
+        />
+        <SummaryBox
+          label="Imported"
+          value={result.imported}
+          className="border-success bg-success/10 text-success"
+        />
+        <SummaryBox
+          label="Skipped"
+          value={skipped.length}
+          className="border-error bg-error/10 text-error"
+        />
+      </div>
+
+      {skipped.length > 0 && (
+        <div>
+          <p className="text-text mb-2 text-sm font-semibold">
+            Skipped questions
+          </p>
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {skipped.map((item) => (
+              <div
+                key={item.index}
+                className="rounded-xl border border-gray-200 px-3 py-2"
+              >
+                <p className="text-text text-sm font-medium">
+                  Q{item.index}. {item.preview}
+                </p>
+                <p className="text-error mt-1 text-xs">{item.error}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
+  // Import summary from the backend; once set, the result view is shown
+  const [result, setResult] = useState(null);
 
   const handleClose = () => {
+    if (loading) return;
     setFile(null);
     setError("");
+    setResult(null);
     onClose();
   };
 
@@ -29,11 +90,9 @@ const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
       return;
     }
 
-    const success = await onSubmit(file);
-
-    if (success) {
-      handleClose();
-    }
+    // onSubmit returns the import summary, or null if the upload failed
+    const data = await onSubmit(file);
+    if (data) setResult(data);
   };
 
   if (!isOpen) return null;
@@ -44,12 +103,14 @@ const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
       onClick={handleClose}
     >
       <div
-        className="mx-4 w-full max-w-2xl rounded-2xl bg-white p-4"
+        className="mx-4 max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
-          <h1 className="text-text text-xl font-semibold">Upload Questions</h1>
+          <h1 className="text-text text-xl font-semibold">
+            {result ? "Import Result" : "Upload Questions"}
+          </h1>
 
           <button
             type="button"
@@ -60,68 +121,63 @@ const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
             <Icon name="X" size={18} />
           </button>
         </div>
-        {/* Sample Download CTA */}
-        {/* <div className="border-primary/20 bg-primary/5 mb-4 flex items-center justify-between rounded-xl border p-4">
-          <div>
-            <h3 className="text-text text-sm font-semibold">
-              Download Sample File
-            </h3>
 
-            <p className="text-primary mt-1 text-xs">
-              Use the sample Excel format to upload questions correctly.
-            </p>
-          </div>
-          <a href="/sample/sample_question.xlsx" download>
-            <div>
+        {result ? (
+          <>
+            <ImportResult result={result} />
+
+            <div className="mt-8 flex items-center justify-end">
               <CustomButton
-                title="Download"
-                leftIcon={<Icon name="Download" size={16} />}
-                className="border-primary !text-primary border bg-white"
+                title="Done"
+                onClick={handleClose}
+                className="border-primary !bg-primary border"
               />
             </div>
-          </a>
-        </div>
-        */}
+          </>
+        ) : (
+          <>
+            {/* File Upload */}
+            <div className="border-primary rounded-xl border p-4 shadow-md md:p-6">
+              <FileDropzone
+                label="Upload File"
+                required
+                value={file}
+                onChange={handleFileChange}
+                error={error}
+                icon={excelIcon}
+                accept={{
+                  "text/csv": [".csv"],
+                  "application/vnd.ms-excel": [".xls"],
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                    [".xlsx"],
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                    [".docx"],
+                }}
+                maxFileSize={10}
+                invalidTypeMessage="Only Excel, CSV and WORD files are accepted"
+                helperText="CSV, XLS, XLSX, DOCX files only · Max size 10 MB"
+              />
+            </div>
 
-        {/* File Upload */}
-        <div className="rounded-xl border border-primary p-4 shadow-md md:p-6">
-          <FileDropzone
-            label="Upload File"
-            required
-            value={file}
-            onChange={handleFileChange}
-            error={error}
-            icon={excelIcon}
-            accept={{
-              "text/csv": [".csv"],
-              "application/vnd.ms-excel": [".xls"],
-              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-                [".xlsx"],
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
-                [".docx"],
-            }}
-            maxFileSize={10}
-            invalidTypeMessage="Only Excel, CSV and WORD files are accepted"
-            helperText="CSV, XLS, XLSX, DOCX files only · Max size 10 MB"
-          />
-        </div>
+            {/* Footer */}
+            <div className="mt-8 flex items-center justify-end gap-4">
+              <CustomButton
+                title="Cancel"
+                onClick={handleClose}
+                disabled={loading}
+                className="border-primary !text-primary border bg-white"
+              />
 
-        {/* Footer */}
-        <div className="mt-8 flex items-center justify-end gap-4">
-          <CustomButton
-            title="Cancel"
-            onClick={handleClose}
-            className="border-primary !text-primary border bg-white"
-          />
-
-          <CustomButton
-            title="Upload"
-            disabled={loading}
-            loading={loading}
-            onClick={handleSubmit}
-            className="border-primary !bg-primary border"
-          />
-        </div>
+              <CustomButton
+                title="Upload"
+                disabled={loading}
+                loading={loading}
+                onClick={handleSubmit}
+                className="border-primary !bg-primary border"
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -38,6 +38,12 @@ const tableColumns = ["SNO", "Question", "Status", "Action"];
 // Plain letter: "(c)" renders as a © ligature in some fonts
 const optionLabel = (index) => String.fromCharCode(65 + index);
 
+// The backend may send "2.000000"; show it as "2". Kept as a string on purpose
+const trimZeros = (value) => {
+  if (!value || !value.includes(".")) return value;
+  return value.replace(/0+$/, "").replace(/\.$/, "");
+};
+
 // Thumbnail; click opens the full-size image
 const Thumbnail = ({ src, alt }) => (
   <a
@@ -155,25 +161,23 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
 
   const { mutateAsync: importQuestions, isPending: isImporting } = useMutation({
     mutationFn: (file) => importQuizQuestions(quizId, file),
-    onSuccess: (res) => {
-      const count = res?.data?.imported ?? 0;
-      toast.success(`Imported ${count} question${count === 1 ? "" : "s"}`);
-      invalidate();
-    },
+    onSuccess: () => invalidate(),
   });
 
+  // Returns the import summary (imported, total, skipped) for the result
+  // view, or null if the whole upload failed.
   // Import errors list every unreadable question, one per line
   const handleImport = async (file) => {
     try {
-      await importQuestions(file);
-      return true;
+      const res = await importQuestions(file);
+      return res?.data ?? { imported: 0, total: 0, skipped: [] };
     } catch (error) {
       toast.error(
         (
           error?.response?.data?.message || "Could not import questions"
         ).replaceAll("; ", "\n"),
       );
-      return false;
+      return null;
     }
   };
 
@@ -215,24 +219,21 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
     mutate: updateStatuses,
     isPending: isUpdatingStatuses,
     variables: statusVariables,
-  } =
-    useMutation({
-      mutationFn: ({ ids, isActive }) =>
-        bulkUpdateQuizQuestionStatus(quizId, ids, isActive),
-      onSuccess: (res, { ids, isActive }) => {
-        const count = res?.data?.updated ?? ids.length;
-        toast.success(
-          `${isActive ? "Activated" : "Deactivated"} ${count} question${count === 1 ? "" : "s"}`,
-        );
-        setSelectedIds([]);
-        invalidate();
-      },
-      onError: (error) => {
-        toast.error(
-          error?.response?.data?.message || "Could not update status",
-        );
-      },
-    });
+  } = useMutation({
+    mutationFn: ({ ids, isActive }) =>
+      bulkUpdateQuizQuestionStatus(quizId, ids, isActive),
+    onSuccess: (res, { ids, isActive }) => {
+      const count = res?.data?.updated ?? ids.length;
+      toast.success(
+        `${isActive ? "Activated" : "Deactivated"} ${count} question${count === 1 ? "" : "s"}`,
+      );
+      setSelectedIds([]);
+      invalidate();
+    },
+    onError: (error) => {
+      toast.error(error?.response?.data?.message || "Could not update status");
+    },
+  });
 
   const { mutate: toggleStatus } = useMutation({
     mutationFn: ({ id, isActive }) =>
@@ -264,7 +265,9 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
           <CustomButton
             title="Deactivate"
             iconName="EyeOff"
-            onClick={() => updateStatuses({ ids: selectedIds, isActive: false })}
+            onClick={() =>
+              updateStatuses({ ids: selectedIds, isActive: false })
+            }
             loading={isUpdatingStatuses && statusVariables?.isActive === false}
             disabled={isUpdatingStatuses}
             className="bg-warning! border-warning! border"
@@ -326,10 +329,7 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
             {Array(5)
               .fill()
               .map((_, i) => (
-                <SkeletonRow
-                  key={i}
-                  columns={tableColumns.length + 1}
-                />
+                <SkeletonRow key={i} columns={tableColumns.length + 1} />
               ))}
           </TBody>
         </Table>
@@ -363,10 +363,27 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
                     {/* S.No. accounts for current page offset */}
                     <TD>{(page - 1) * limit + index + 1}</TD>
                     <TD className="text-text max-w-xl min-w-96 text-sm font-medium whitespace-normal!">
+                      <span
+                        className={`mb-2 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          question.type === "NUMERICAL"
+                            ? "bg-primary/10 text-primary"
+                            : "bg-surface text-textSecondary"
+                        }`}
+                      >
+                        {question.type === "NUMERICAL" ? "Numerical" : "MCQ"}
+                      </span>
                       <MarkdownRenderer>{question.question}</MarkdownRenderer>
                       {/* Thumbnail; click opens the full-size image */}
                       {question.imageUrl && (
                         <Thumbnail src={question.imageUrl} alt="Question" />
+                      )}
+                      {/* Numerical answer, e.g. "2 ± 0.01" */}
+                      {question.type === "NUMERICAL" && (
+                        <div className="border-success bg-success/10 text-success mt-3 rounded-xl border px-3 py-2">
+                          Answer: {trimZeros(question.numericalAnswer)}
+                          {Number(question.numericalTolerance) > 0 &&
+                            ` ± ${trimZeros(question.numericalTolerance)}`}
+                        </div>
                       )}
                       {/* Options as cards; the correct one is highlighted */}
                       <div className="mt-3 space-y-2">
@@ -395,7 +412,9 @@ function QuestionsSection({ chapterId, quiz: quizProp, quizQueryKey }) {
                               }`}
                             >
                               {option.text && (
-                                <MarkdownRenderer>{option.text}</MarkdownRenderer>
+                                <MarkdownRenderer>
+                                  {option.text}
+                                </MarkdownRenderer>
                               )}
                               {option.imageUrl && (
                                 <Thumbnail

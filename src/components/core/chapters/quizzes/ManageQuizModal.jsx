@@ -26,6 +26,7 @@ const Form = ({
   errors,
   setErrors,
   showTitle,
+  showSubjectConfig,
   subject,
 }) => {
   function handleOnChange(event) {
@@ -61,7 +62,7 @@ const Form = ({
           error={errors.description}
           showLength
         />
-        {showTitle ? (
+        {showTitle && (
           <CustomInputField
             label="Duration (minutes)"
             isMandatory={true}
@@ -72,8 +73,9 @@ const Form = ({
             placeholder="e.g. 180"
             error={errors.durationMinutes}
           />
-        ) : (
-          // Chapter practice uses the subject's configuration (read-only)
+        )}
+        {/* Chapter practice uses the subject's configuration (read-only) */}
+        {showSubjectConfig && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <CustomInputField
               label="Duration Options (minutes)"
@@ -170,8 +172,10 @@ const ModalContent = ({
         !isTestSeries || durationMinutes === "" ? undefined : durationMinutes,
     };
     const result = isTestSeries
-      ? (isEdit ? updateTestSeriesQuizSchema : createTestSeriesQuizSchema)
-          .safeParse(payload)
+      ? (isEdit
+          ? updateTestSeriesQuizSchema
+          : createTestSeriesQuizSchema
+        ).safeParse(payload)
       : isEdit
         ? updateChapterQuizSchema.safeParse(payload)
         : createChapterQuizSchema.safeParse({ ...payload, chapterId });
@@ -233,6 +237,8 @@ const ModalContent = ({
           errors={errors}
           setErrors={setErrors}
           showTitle={isTestSeries}
+          // Hidden while adding a chapter quiz; shown read-only when editing
+          showSubjectConfig={!isTestSeries && isEdit}
           subject={subject}
         />
         <div className="mt-8 flex flex-row items-center justify-end space-x-4 px-4">

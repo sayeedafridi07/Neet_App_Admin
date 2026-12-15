@@ -56,6 +56,12 @@ export const sidebarLinks = [
     path: "support",
     icon: "LifeBuoy",
   },
+  {
+    id: 10,
+    name: "Notification Management",
+    path: "notifications",
+    icon: "Bell",
+  },
   // {
   //   id: 4,
   //   name: "Audio Lectures",

@@ -166,3 +166,7 @@ export const subscriptionPlanEndpoints = {
 export const supportEndpoints = {
   SUPPORT_TICKETS_API: "/support/tickets",
 };
+
+export const notificationEndpoints = {
+  NOTIFICATIONS_API: "/notifications",
+};

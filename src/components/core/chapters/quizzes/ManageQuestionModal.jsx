@@ -1,11 +1,12 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { quizQuestionSchema } from "../../../../schemas/quizQuestion.schema";
+import { getQuizQuestionSchema } from "../../../../schemas/quizQuestion.schema";
 import { normalizeMarkdown } from "../../../../utils/markdown";
 import CustomButton from "../../../common/CustomButton";
 import FileDropzone from "../../../common/FileDropzone";
 import Icon from "../../../common/Icon";
 import MarkdownEditor from "../../../common/MarkdownEditor";
+import CustomInputField from "../../../common/CustomInputField";
 import Radio from "../../../common/Radio";
 
 const MIN_OPTIONS = 2;
@@ -27,8 +28,21 @@ const newOption = () => ({
 
 const emptyOptions = () => Array.from({ length: 4 }, newOption);
 
+const QUESTION_TYPES = [
+  { value: "MCQ", label: "MCQ" },
+  { value: "NUMERICAL", label: "Numerical" },
+];
+
+// Allow only what can become a number while typing: "-", digits and one "."
+const isPartialNumber = (value) => /^-?\d*\.?\d*$/.test(value);
+// Tolerance cannot be negative, so no "-"
+const isPartialPositiveNumber = (value) => /^\d*\.?\d*$/.test(value);
+
 // Turn a saved question into editable form state
 const toFormState = (question) => ({
+  type: question?.type ?? "MCQ",
+  numericalAnswer: question?.numericalAnswer ?? "",
+  numericalTolerance: question?.numericalTolerance ?? "",
   question: normalizeMarkdown(question?.question ?? ""),
   explanation: normalizeMarkdown(question?.explanation ?? ""),
   options: question?.options?.length
@@ -45,29 +59,39 @@ const toFormState = (question) => ({
   explanationImage: null,
 });
 
-// Saved images are referenced by option id; a cleared one is flagged for removal
-const toPayload = ({
-  question,
-  explanation,
-  options,
-  explanationImageUrl,
-  explanationImage,
-}, saved) => ({
-  question,
-  explanation: explanation.trim() || null,
-  options: options.map(({ id, text, isCorrect, imageUrl, imageFile }) => {
-    const hadImage = !!saved?.options?.find((o) => o.id === id)?.imageUrl;
-    return {
-      ...(id && { id }),
-      text,
-      isCorrect,
-      ...(hadImage && !imageUrl && !imageFile && { removeImage: true }),
-      hasImage: !!(imageUrl || imageFile),
-    };
-  }),
+// Fields every question sends, whatever its type
+const commonPayload = (formData, saved) => ({
+  type: formData.type,
+  question: formData.question,
+  explanation: formData.explanation.trim() || null,
   ...(saved?.explanationImageUrl &&
-    !explanationImageUrl &&
-    !explanationImage && { removeExplanationImage: true }),
+    !formData.explanationImageUrl &&
+    !formData.explanationImage && { removeExplanationImage: true }),
+});
+
+// Numerical questions send the answer and tolerance instead of options.
+// An empty tolerance means an exact match, which the backend stores as "0"
+const toNumericalPayload = (formData, saved) => ({
+  ...commonPayload(formData, saved),
+  numericalAnswer: formData.numericalAnswer.trim(),
+  numericalTolerance: formData.numericalTolerance.trim() || "0",
+});
+
+// Saved images are referenced by option id; a cleared one is flagged for removal
+const toMcqPayload = (formData, saved) => ({
+  ...commonPayload(formData, saved),
+  options: formData.options.map(
+    ({ id, text, isCorrect, imageUrl, imageFile }) => {
+      const hadImage = !!saved?.options?.find((o) => o.id === id)?.imageUrl;
+      return {
+        ...(id && { id }),
+        text,
+        isCorrect,
+        ...(hadImage && !imageUrl && !imageFile && { removeImage: true }),
+        hasImage: !!(imageUrl || imageFile),
+      };
+    },
+  ),
 });
 
 // Compact image picker with a remove control, shared by options and explanation
@@ -107,6 +131,17 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
   const setField = (name, value) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const changeType = (type) => {
+    if (type === formData.type) return;
+    setFormData((prev) => ({ ...prev, type }));
+    setErrors({});
+  };
+
+  // Only accept the change if it can still become a valid number
+  const setNumberField = (name, value, isAllowed) => {
+    if (isAllowed(value)) setField(name, value);
   };
 
   const updateOption = (index, changes) => {
@@ -150,8 +185,11 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const payload = toPayload(formData, question);
-    const result = quizQuestionSchema.safeParse(payload);
+    const isNumerical = formData.type === "NUMERICAL";
+    const payload = isNumerical
+      ? toNumericalPayload(formData, question)
+      : toMcqPayload(formData, question);
+    const result = getQuizQuestionSchema(formData.type).safeParse(payload);
     if (!result.success) {
       const fieldErrors = {};
       result.error.issues.forEach((err) => {
@@ -164,15 +202,33 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
     }
 
     setErrors({});
-    // hasImage only drives validation; the backend doesn't take it.
+
     // The schema strips removeExplanationImage, so carry it over from payload
+    const removeExplanationImage = payload.removeExplanationImage && {
+      removeExplanationImage: true,
+    };
+
+    // Numerical questions have no options and no option images
+    if (isNumerical) {
+      const success = await onSubmit(
+        { ...result.data, ...removeExplanationImage },
+        {
+          image: formData.image,
+          explanationImage: formData.explanationImage,
+        },
+      );
+      if (success) onClose();
+      return;
+    }
+
+    // hasImage only drives validation; the backend doesn't take it.
     const body = {
       ...result.data,
       options: result.data.options.map((option) => {
         const { hasImage, ...rest } = option; // eslint-disable-line no-unused-vars
         return rest;
       }),
-      ...(payload.removeExplanationImage && { removeExplanationImage: true }),
+      ...removeExplanationImage,
     };
     const optionImages = Object.fromEntries(
       formData.options
@@ -212,6 +268,35 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
         </div>
 
         <div className="border-primary space-y-5 rounded-lg border p-4 md:p-6">
+          {/* Question type */}
+          <div>
+            <p className="text-text mb-2 text-sm font-medium">
+              Question Type <span className="text-error">*</span>
+            </p>
+            <div className="flex gap-6">
+              {QUESTION_TYPES.map(({ value, label }) => (
+                <label
+                  key={value}
+                  className="flex cursor-pointer items-center gap-2 text-sm"
+                >
+                  <Radio
+                    checked={formData.type === value}
+                    onChange={() => changeType(value)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            {isEdit &&
+              question.type !== "NUMERICAL" &&
+              formData.type === "NUMERICAL" && (
+                <p className="text-error mt-2 text-xs">
+                  The existing options and their images will be deleted when you
+                  save.
+                </p>
+              )}
+          </div>
+
           <MarkdownEditor
             label="Question"
             isMandatory={true}
@@ -233,69 +318,106 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
             error={errors.image}
           />
 
-          {/* Options */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-text text-sm font-medium">
-                Options <span className="text-error">*</span> (Select the
-                correct one)
-              </p>
-              {formData.options.length < MAX_OPTIONS && (
-                <button
-                  type="button"
-                  onClick={addOption}
-                  className="text-primary cursor-pointer text-sm font-semibold hover:underline"
-                >
-                  + Add Option
-                </button>
-              )}
+          {/* Numerical answer */}
+          {formData.type === "NUMERICAL" && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <CustomInputField
+                label="Correct Answer"
+                isMandatory={true}
+                value={formData.numericalAnswer}
+                onChange={(e) =>
+                  setNumberField(
+                    "numericalAnswer",
+                    e.target.value,
+                    isPartialNumber,
+                  )
+                }
+                placeholder="e.g. 42, -3.5, 0.125"
+                error={errors.numericalAnswer}
+              />
+              <CustomInputField
+                label="Tolerance (±)"
+                value={formData.numericalTolerance}
+                onChange={(e) =>
+                  setNumberField(
+                    "numericalTolerance",
+                    e.target.value,
+                    isPartialPositiveNumber,
+                  )
+                }
+                placeholder="0 (exact match)"
+                error={errors.numericalTolerance}
+              />
             </div>
-            {errors.options && (
-              <p className="text-error text-xs">{errors.options}</p>
-            )}
+          )}
 
-            {formData.options.map((option, index) => (
-              <div key={index} className="flex items-start gap-3">
-                <div className="pt-2">
-                  <Radio
-                    checked={option.isCorrect}
-                    onChange={() => markCorrect(index)}
-                  />
-                </div>
-                <div className="flex-1">
-                  <MarkdownEditor
-                    value={option.text}
-                    onChange={(text) => updateOption(index, { text })}
-                    placeholder={`${String.fromCharCode(65 + index)}.`}
-                    error={errors[`options.${index}`]}
-                    height={90}
-                    hideToolbar
-                  />
-                  <ImageField
-                    label={`Option ${String.fromCharCode(65 + index)} Image`}
-                    file={option.imageFile}
-                    url={option.imageUrl}
-                    onChange={(imageFile) => updateOption(index, { imageFile })}
-                    onRemove={() =>
-                      updateOption(index, { imageFile: null, imageUrl: null })
-                    }
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeOption(index)}
-                  className="group cursor-pointer rounded-full p-2 text-red-400 transition hover:bg-red-50"
-                  title="Remove Option"
-                >
-                  <Icon
-                    name="Trash"
-                    size={18}
-                    className="group-hover:text-red-500"
-                  />
-                </button>
+          {/* Options */}
+          {formData.type === "MCQ" && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-text text-sm font-medium">
+                  Options <span className="text-error">*</span> (Select the
+                  correct one)
+                </p>
+                {formData.options.length < MAX_OPTIONS && (
+                  <button
+                    type="button"
+                    onClick={addOption}
+                    className="text-primary cursor-pointer text-sm font-semibold hover:underline"
+                  >
+                    + Add Option
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
+              {errors.options && (
+                <p className="text-error text-xs">{errors.options}</p>
+              )}
+
+              {formData.options.map((option, index) => (
+                <div key={index} className="flex items-start gap-3">
+                  <div className="pt-2">
+                    <Radio
+                      checked={option.isCorrect}
+                      onChange={() => markCorrect(index)}
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <MarkdownEditor
+                      value={option.text}
+                      onChange={(text) => updateOption(index, { text })}
+                      placeholder={`${String.fromCharCode(65 + index)}.`}
+                      error={errors[`options.${index}`]}
+                      height={90}
+                      hideToolbar
+                    />
+                    <ImageField
+                      label={`Option ${String.fromCharCode(65 + index)} Image`}
+                      file={option.imageFile}
+                      url={option.imageUrl}
+                      onChange={(imageFile) =>
+                        updateOption(index, { imageFile })
+                      }
+                      onRemove={() =>
+                        updateOption(index, { imageFile: null, imageUrl: null })
+                      }
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeOption(index)}
+                    className="group cursor-pointer rounded-full p-2 text-red-400 transition hover:bg-red-50"
+                    title="Remove Option"
+                  >
+                    <Icon
+                      name="Trash"
+                      size={18}
+                      className="group-hover:text-red-500"
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           <MarkdownEditor
             label="Explanation"
