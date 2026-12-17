@@ -1,34 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary Starbucks Green */
-  --color-primary: #00754a;
+  --color-primary: #2383E2;
+  --color-secondary: #17212B;
 
-  /* Dark Starbucks Green */
-  --color-secondary: #1e3932;
-
-  --color-link: #00754a;
+  --color-link: #2383E2;
 
   /* Backgrounds */
-  --color-background: #FAF8EF;
-  --color-surface: #ffffff;
+  --color-background: #FFFFFF;
+  --color-surface: #F4F7FB;
 
   /* Text */
-  --color-text: #1e3932;
-  --color-textSecondary: #5f6f68;
-  --color-textMuted: #8a9691;
+  --color-text: #17212B;
+  --color-textSecondary: #5E6C7B;
+  --color-textMuted: #8491A1;
 
   /* Borders */
-  --color-border: #dde5e1;
+  --color-border: #E1E7EF;
 
   /* Status */
-  --color-success: #00754a;
-  --color-warning: #c47f17;
-  --color-error: #c94c4c;
+  --color-success: #5B9475;
+  --color-warning: #C9A05C;
+  --color-error: #C76B6B;
 
   /* Text on colors */
-  --color-onPrimary: #ffffff;
-  --color-onSecondary: #ffffff;
+  --color-onPrimary: #FFFFFF;
+  --color-onSecondary: #FFFFFF;
+
+  /* Overlays & cards */
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-onCard: #FFFFFF;
+  --color-onCardMuted: rgba(255, 255, 255, 0.8);
+  --color-onCardTrack: rgba(255, 255, 255, 0.3);
+  --color-cardTile: rgba(0, 0, 0, 0.25);
+  --color-shadow: #000000;
 
   --font-sans: "Manrope", sans-serif;
 }

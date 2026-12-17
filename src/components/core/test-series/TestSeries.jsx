@@ -33,6 +33,7 @@ import { TEST_SERIES_QUERY_KEY } from "./constants";
 const tableColumns = [
   "SNO",
   "Title",
+  "Order",
   "Questions",
   "Duration",
   "Marking (+/-/0)",
@@ -198,6 +199,7 @@ function TestSeries() {
                       </p>
                     )}
                   </TD>
+                  <TD className="text-text text-sm">{quiz.order ?? "-"}</TD>
                   <TD className="text-text text-sm">
                     {quiz.questionCount ?? 0}
                   </TD>

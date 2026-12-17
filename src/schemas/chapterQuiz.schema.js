@@ -40,13 +40,19 @@ const testSeriesDuration = z.coerce
   .int()
   .min(1, "Duration must be a positive number of minutes");
 
+const testSeriesOrder = z.coerce
+  .number({ error: "Order is required" })
+  .int("Order must be a whole number")
+  .min(1, "Order must be a positive integer");
+
 // Test series quizzes are standalone, so no chapterId
 const createTestSeriesQuizSchema = createChapterQuizSchema
   .omit({ chapterId: true })
-  .extend({ durationMinutes: testSeriesDuration });
+  .extend({ durationMinutes: testSeriesDuration, order: testSeriesOrder });
 
 const updateTestSeriesQuizSchema = updateChapterQuizSchema.extend({
   durationMinutes: testSeriesDuration,
+  order: testSeriesOrder,
 });
 
 export {

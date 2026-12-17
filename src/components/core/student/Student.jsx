@@ -198,7 +198,17 @@ function Student() {
                   {/* S.No. accounts for current page offset */}
                   <TD>{(page - 1) * limit + index + 1}</TD>
                   <TD className="text-text text-sm font-medium">
-                    {student.name}
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={
+                          student.profileImageUrl ||
+                          `https://api.dicebear.com/10.x/initial-face/svg?seed=${encodeURIComponent(student.name || "")}`
+                        }
+                        alt={`profile-${student.name}`}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                      />
+                      <span>{student.name}</span>
+                    </div>
                   </TD>
                   <TD className="text-text text-sm">{student.phone}</TD>
                   <TD className="text-text text-sm">

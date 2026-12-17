@@ -14,6 +14,7 @@ const initialState = {
   title: "",
   description: "",
   durationMinutes: "",
+  order: "1",
   correctMarks: "4",
   wrongMarks: "-1",
   skippedMarks: "0",
@@ -62,6 +63,18 @@ const Form = ({
           error={errors.description}
           showLength
         />
+        {showTitle && (
+          <CustomInputField
+            label="Order"
+            isMandatory={true}
+            name="order"
+            type="number"
+            value={formData.order}
+            onChange={handleOnChange}
+            placeholder="e.g. 1"
+            error={errors.order}
+          />
+        )}
         {showTitle && (
           <CustomInputField
             label="Duration (minutes)"
@@ -147,6 +160,7 @@ const ModalContent = ({
           description: quiz.description ?? "",
           durationMinutes:
             quiz.durationMinutes != null ? String(quiz.durationMinutes) : "",
+          order: quiz.order != null ? String(quiz.order) : "",
           correctMarks: String(quiz.correctMarks ?? 4),
           wrongMarks: String(quiz.wrongMarks ?? -1),
           skippedMarks: String(quiz.skippedMarks ?? 0),
@@ -160,7 +174,7 @@ const ModalContent = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { description, durationMinutes, ...rest } = formData;
+    const { description, durationMinutes, order, ...rest } = formData;
     const payload = {
       ...rest,
       // Empty fields are treated as not provided; an edit sends "" to clear
@@ -170,6 +184,8 @@ const ModalContent = ({
       // Chapter practice duration comes from the subject, chosen at start
       durationMinutes:
         !isTestSeries || durationMinutes === "" ? undefined : durationMinutes,
+      // Order only applies to test series
+      order: isTestSeries && order !== "" ? order : undefined,
     };
     const result = isTestSeries
       ? (isEdit
