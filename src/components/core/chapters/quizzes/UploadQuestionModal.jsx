@@ -107,7 +107,7 @@ const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
+        <div className="mb-8 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
           <h1 className="text-text text-xl font-semibold">
             {result ? "Import Result" : "Upload Questions"}
           </h1>
@@ -137,7 +137,7 @@ const UploadQuestionModal = ({ isOpen, onClose, loading, onSubmit }) => {
         ) : (
           <>
             {/* File Upload */}
-            <div className="border-primary rounded-xl border p-4 shadow-md md:p-6">
+            <div className="border-primary rounded-lg border p-4 md:p-6">
               <FileDropzone
                 label="Upload File"
                 required

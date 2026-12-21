@@ -252,7 +252,7 @@ const ModalContent = ({ onClose, loading, onSubmit, question }) => {
         className="mx-4 max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-6 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
+        <div className="mb-8 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
           <h1 className="text-text text-xl font-semibold">
             {isEdit ? "Edit Question" : "Add Question"}
           </h1>

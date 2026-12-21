@@ -57,7 +57,7 @@ function CustomInputField({
             className={`w-full ${
               leftIconName ? "pl-10" : "px-4"
             } border py-3 placeholder:text-sm placeholder:text-textMuted ${
-              bgColor ?? "bg-surface"
+              bgColor ?? "bg-transparent"
             } ${radius ?? "rounded-2xl"} ${
               error ? "border-error" : "border-border"
             } focus:ring-primary focus:ring-1 focus:outline-none ${
@@ -77,7 +77,7 @@ function CustomInputField({
             className={`w-full ${
               leftIconName ? "pl-10" : "px-4"
             } border py-3 placeholder:text-sm placeholder:text-textMuted ${
-              bgColor ?? "bg-surface"
+              bgColor ?? "bg-transparent"
             } ${disabled && "cursor-not-allowed"} ${radius ?? "rounded-2xl"} ${
               error ? "border-error" : "border-border"
             } focus:ring-primary focus:ring-1 focus:outline-none ${

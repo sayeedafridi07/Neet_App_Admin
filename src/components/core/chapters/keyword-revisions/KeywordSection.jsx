@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AudioLines } from "lucide-react";
 import { useState } from "react";
 
 import moment from "moment";
+
 import toast from "react-hot-toast";
 import { usePermissions } from "../../../../hooks/usePermissions";
 import {
@@ -21,12 +21,8 @@ import DeleteModal from "../../../common/DeleteModal";
 import Icon from "../../../common/Icon";
 import Pagination from "../../../common/Pagination";
 import SearchInput from "../../../common/SearchInput";
-import { PLACEHOLDER_COVER } from "../../../common/players/LecturePlayer";
-import NowPlayingBar from "../../../common/players/NowPlayingBar";
-import { useAudioPlayer } from "../../../common/players/useAudioPlayer";
 import ToggleSwitch from "../../../common/ToggleSwitch";
 import { EmptyState } from "../shared";
-import { formatDuration } from "../utils";
 import ImportKeywordModal from "./ImportKeywordModal";
 import ManageKeywordRevisionModal from "./ManageKeywordRevisionModal";
 
@@ -76,33 +72,6 @@ function KeywordSection({ chapterId }) {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
-  // ─── Playback ─────────────────────────────────────────────────────────────
-  const player = useAudioPlayer();
-  const [currentId, setCurrentId] = useState(null);
-  // Keep the playing track even if it leaves the current page
-  const [currentTrack, setCurrentTrack] = useState(null);
-
-  const playable = keywordRevisions.filter((k) => k.audioUrl);
-  const queueIndex = playable.findIndex((k) => k.id === currentId);
-  const activeTrack = currentId ? currentTrack : null;
-
-  const playTrack = (keyword) => {
-    if (!keyword.audioUrl) return;
-    if (keyword.id === currentId) {
-      player.togglePlay();
-      return;
-    }
-    setCurrentId(keyword.id);
-    setCurrentTrack(keyword);
-  };
-
-  const prevTrack =
-    queueIndex > 0 ? () => playTrack(playable[queueIndex - 1]) : undefined;
-  const nextTrack =
-    queueIndex >= 0 && queueIndex < playable.length - 1
-      ? () => playTrack(playable[queueIndex + 1])
-      : undefined;
-
   const invalidate = () => {
     queryClient.invalidateQueries({
       queryKey: ["keyword-revisions", chapterId],
@@ -137,26 +106,26 @@ function KeywordSection({ chapterId }) {
 
   const { mutateAsync: saveKeywordMutation, isPending: isSaving } = useMutation(
     {
-      mutationFn: ({ id, body, audio, image }) =>
+      mutationFn: ({ id, body, image }) =>
         id
-          ? updateKeywordRevision(id, body, audio, image)
-          : createKeywordRevision(body, audio, image),
+          ? updateKeywordRevision(id, body, image)
+          : createKeywordRevision(body, image),
       onSuccess: (_, { id }) => {
         toast.success(
-          id ? "Keyword updated successfully" : "Keyword uploaded successfully",
+          id ? "Key term updated successfully" : "Key term added successfully",
         );
         invalidate();
       },
       onError: (error) => {
-        toast.error(error?.response?.data?.message || "Could not save keyword");
+        toast.error(error?.response?.data?.message || "Could not save key term");
       },
     },
   );
 
   // Returns true on success so the modal knows to close itself
-  const handleSaveKeyword = async (body, audio, image) => {
+  const handleSaveKeyword = async (body, image) => {
     try {
-      await saveKeywordMutation({ id: selectedItem?.id, body, audio, image });
+      await saveKeywordMutation({ id: selectedItem?.id, body, image });
       return true;
     } catch {
       return false;
@@ -276,7 +245,7 @@ function KeywordSection({ chapterId }) {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <SearchInput
-          placeholder="Search by keyword..."
+          placeholder="Search key terms..."
           onSearch={(value) =>
             setQuery((prev) => ({ ...prev, page: 1, search: value }))
           }
@@ -321,20 +290,20 @@ function KeywordSection({ chapterId }) {
             />
           )}
           <CustomButton
-            title="Import Keywords"
+            title="Import Key Terms"
             iconName="Upload"
             onClick={() => setShowImportModal(true)}
             className="border-primary !text-primary border bg-white"
           />
           <CustomButton
-            title="Add Keyword"
+            title="Add Key Term"
             iconName="Plus"
             onClick={() => openManageModal()}
           />
         </div>
       </div>
 
-      {/* Track list */}
+      {/* Key term list */}
       {isLoading ? (
         <div className="rounded-2xl border border-gray-100 bg-white p-2">
           {Array(5)
@@ -357,132 +326,112 @@ function KeywordSection({ chapterId }) {
         </div>
       ) : keywordRevisions.length > 0 ? (
         <>
-          <div className="rounded-2xl border border-gray-100 bg-white p-2">
+          <div className="grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_auto_auto] md:grid-cols-[1.25rem_2rem_minmax(0,1fr)_max-content_9rem_5rem_6rem] gap-x-4 rounded-2xl border border-gray-100 bg-white p-2">
             {/* Column header */}
-            <div className="text-textMuted grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-gray-100 px-3 pt-1 pb-2 text-xs font-medium tracking-wider uppercase md:grid-cols-[1.25rem_2rem_minmax(0,1fr)_9rem_5rem_5rem_6rem]">
+            <div className="text-textMuted col-span-full grid grid-cols-subgrid items-center gap-4 border-b border-gray-100 px-3 pt-1 pb-2 text-xs font-medium tracking-wider uppercase">
               <Checkbox
                 checked={allSelected}
                 indeterminate={someSelected}
                 onChange={toggleSelectAll}
               />
               <span className="text-center">#</span>
-              <span>Keyword</span>
+              <span>Key Term</span>
+              <span className="hidden whitespace-nowrap md:block">Ref. Page</span>
               <span className="hidden md:block">Updated</span>
-              <span className="hidden justify-self-end md:block">Duration</span>
               <span className="justify-self-center">Status</span>
               <span className="justify-self-end">Actions</span>
             </div>
 
-            <ul className="mt-1">
-              {keywordRevisions.map((keyword, index) => {
-                const isCurrent = keyword.id === currentId;
-                const isPlaying = isCurrent && player.isPlaying;
-                const coverUrl =
-                  keyword.imageUrl || keyword.thumbnailUrl || PLACEHOLDER_COVER;
+            <ul className="col-span-full mt-1 grid grid-cols-subgrid">
+              {keywordRevisions.map((keyword, index) => (
+                <li
+                  key={keyword.id}
+                  className="col-span-full grid grid-cols-subgrid items-center gap-4 rounded-xl px-3 py-2 transition hover:bg-gray-50"
+                >
+                  <Checkbox
+                    checked={selectedIds.includes(keyword.id)}
+                    onChange={() => toggleSelect(keyword.id)}
+                  />
 
-                return (
-                  <li
-                    key={keyword.id}
-                    onDoubleClick={() => playTrack(keyword)}
-                    className={`group grid grid-cols-[1.25rem_2rem_minmax(0,1fr)_auto_auto] items-center gap-4 rounded-xl px-3 py-2 transition hover:bg-gray-50 md:grid-cols-[1.25rem_2rem_minmax(0,1fr)_9rem_5rem_5rem_6rem] ${isCurrent ? "bg-primary/5" : ""}`}
-                  >
-                    <Checkbox
-                      checked={selectedIds.includes(keyword.id)}
-                      onChange={() => toggleSelect(keyword.id)}
-                    />
+                  <span className="text-textSecondary text-center text-sm tabular-nums">
+                    {(page - 1) * limit + index + 1}
+                  </span>
 
-                    {/* Index ↔ play button on hover */}
-                    <div className="relative flex h-8 items-center justify-center">
-                      <span
-                        className={`text-sm tabular-nums group-hover:invisible ${isCurrent ? "text-primary" : "text-textSecondary"}`}
-                      >
-                        {isPlaying ? (
-                          <Icon name="AudioLines" size={16} />
-                        ) : (
-                          (page - 1) * limit + index + 1
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => playTrack(keyword)}
-                        disabled={!keyword.audioUrl}
-                        title={isPlaying ? "Pause" : "Play"}
-                        className="text-text absolute inset-0 hidden cursor-pointer items-center justify-center group-hover:flex disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <Icon
-                          name={isPlaying ? "Pause" : "Play"}
-                          size={16}
-                          fill="currentColor"
-                        />
-                      </button>
-                    </div>
-
-                    {/* Cover + title */}
-                    <div className="flex min-w-0 items-center gap-3">
+                  {/* Image + title + description */}
+                  <div className="flex min-w-0 items-center gap-3">
+                    {keyword.imageUrl && (
                       <img
-                        src={coverUrl}
+                        src={keyword.imageUrl}
                         alt=""
                         className="h-11 w-11 shrink-0 rounded-md object-cover"
                       />
-                      <div className="min-w-0">
+                    )}
+                    <div className="min-w-0">
+                      {keyword.title && (
                         <p
                           title={keyword.title}
-                          className={`line-clamp-2 text-sm font-semibold break-words ${isCurrent ? "text-primary" : "text-text"}`}
+                          className="text-text line-clamp-2 text-sm font-semibold break-words"
                         >
                           {keyword.title}
                         </p>
-                        <p className="text-textSecondary truncate text-xs">
-                          {keyword.description}
-                        </p>
-                      </div>
+                      )}
+                      <p
+                        title={keyword.description}
+                        className="text-textSecondary line-clamp-2 text-xs break-words"
+                      >
+                        {keyword.description}
+                      </p>
+                      <p className="text-textMuted text-xs whitespace-nowrap md:hidden">
+                        Page {keyword.pageReference ?? "—"}
+                      </p>
                     </div>
+                  </div>
 
-                    <span className="text-textSecondary hidden truncate text-sm md:block">
-                      {moment(keyword.updatedAt).fromNow()}
-                    </span>
-                    <span className="text-textSecondary hidden justify-self-end text-sm tabular-nums md:block">
-                      {formatDuration(keyword.duration)}
-                    </span>
+                  <span className="text-textSecondary hidden text-sm whitespace-nowrap md:block">
+                    {keyword.pageReference ?? "—"}
+                  </span>
+                  <span className="text-textSecondary hidden truncate text-sm md:block">
+                    {moment(keyword.updatedAt).fromNow()}
+                  </span>
 
-                    <div className="justify-self-center">
-                      <ToggleSwitch
-                        label=""
-                        name={`keyword-status-${keyword.id}`}
-                        checked={keyword.isActive}
-                        onChange={() => toggleStatusMutation(keyword.id)}
+                  <div className="justify-self-center">
+                    <ToggleSwitch
+                      label=""
+                      name={`keyword-status-${keyword.id}`}
+                      checked={keyword.isActive}
+                      onChange={() => toggleStatusMutation(keyword.id)}
+                    />
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => openManageModal(keyword)}
+                      className="group hover:bg-primary/10 cursor-pointer rounded-full p-2 transition"
+                      title="Edit"
+                    >
+                      <Icon
+                        name="Pencil"
+                        size={20}
+                        className="group-hover:text-primary/80 text-text"
                       />
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center justify-end gap-2">
+                    </button>
+                    {isSuperAdmin && (
                       <button
-                        onClick={() => openManageModal(keyword)}
-                        className="group hover:bg-primary/10 cursor-pointer rounded-full p-2 transition"
-                        title="Edit"
+                        onClick={() => openDeleteModal(keyword)}
+                        className="group hover:bg-error/10 cursor-pointer rounded-full p-2 transition"
+                        title="Delete"
                       >
                         <Icon
-                          name="Pencil"
+                          name="Trash"
                           size={20}
-                          className="group-hover:text-primary/80 text-text"
+                          className="text-text group-hover:text-error"
                         />
                       </button>
-                      {isSuperAdmin && (
-                        <button
-                          onClick={() => openDeleteModal(keyword)}
-                          className="group hover:bg-error/10 cursor-pointer rounded-full p-2 transition"
-                          title="Delete"
-                        >
-                          <Icon
-                            name="Trash"
-                            size={20}
-                            className="text-text group-hover:text-error"
-                          />
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
+                    )}
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -518,37 +467,20 @@ function KeywordSection({ chapterId }) {
             />
           ) : (
             <>
-              <AudioLines className="text-textMuted mb-3 h-12 w-12 sm:mb-4 sm:h-16 sm:w-16" />
+              <Icon
+                name="Layers"
+                className="text-textMuted mb-3 h-12 w-12 sm:mb-4 sm:h-16 sm:w-16"
+              />
               <h3 className="text-text text-lg font-medium sm:text-xl">
-                No Keywords Found
+                No Key Terms Found
               </h3>
               <p className="text-textSecondary mt-2 max-w-md px-4 text-sm sm:px-0 sm:text-base">
-                There are no keyword revisions added to this chapter yet.
+                There are no key terms added to this chapter yet.
               </p>
             </>
           )}
         </div>
       )}
-
-      {/* One audio element plays the whole queue */}
-      {activeTrack && (
-        <audio
-          src={activeTrack.audioUrl}
-          autoPlay
-          {...player.audioProps}
-          onEnded={(e) => {
-            player.audioProps.onEnded(e);
-            nextTrack?.();
-          }}
-        />
-      )}
-      <NowPlayingBar
-        track={activeTrack}
-        player={player}
-        onPrev={prevTrack}
-        onNext={nextTrack}
-        onClose={() => setCurrentId(null)}
-      />
 
       {/* Add / Edit Modal */}
       <ManageKeywordRevisionModal

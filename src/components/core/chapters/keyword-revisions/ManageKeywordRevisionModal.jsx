@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import {
   createKeywordRevisionSchema,
@@ -8,10 +8,7 @@ import CustomButton from "../../../common/CustomButton";
 import CustomInputField from "../../../common/CustomInputField";
 import FileDropzone from "../../../common/FileDropzone";
 import Icon from "../../../common/Icon";
-import MiniAudioPlayer from "../../../common/players/MiniAudioPlayer";
 
-// Keyword revisions are short clips
-const MAX_AUDIO_SIZE_MB = 20;
 const MAX_IMAGE_SIZE_MB = 5;
 // Defined once so the dropzone doesn't see a new object every render
 const IMAGE_ACCEPT = {
@@ -23,30 +20,10 @@ const IMAGE_ACCEPT = {
 const initialState = {
   title: "",
   description: "",
+  pageReference: "",
   order: "1",
-  duration: "",
-  audio: null,
   image: null,
 };
-
-// The API expects duration in seconds, so read it from the file's metadata
-const getFileDuration = (file) =>
-  new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const audio = new Audio();
-    audio.preload = "metadata";
-    audio.onloadedmetadata = () => {
-      URL.revokeObjectURL(url);
-      resolve(
-        Number.isFinite(audio.duration) ? Math.round(audio.duration) : null,
-      );
-    };
-    audio.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(null);
-    };
-    audio.src = url;
-  });
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Form Component ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 const Form = ({
@@ -54,96 +31,29 @@ const Form = ({
   setFormData,
   errors,
   setErrors,
-  isEdit,
-  existingAudioUrl,
   existingImageUrl,
 }) => {
-  // Preview the newly picked file; fall back to the saved audio when editing
-  const previewUrl = useMemo(
-    () => (formData.audio ? URL.createObjectURL(formData.audio) : null),
-    [formData.audio],
-  );
-  useEffect(() => {
-    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
-  const playerSrc =
-    previewUrl || (formData.existingRemoved ? null : existingAudioUrl);
-
   function handleOnChange(event) {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
+    setErrors((prev) =>
+      name === "title"
+        ? { ...prev, title: "", image: "" }
+        : { ...prev, [name]: "" },
+    );
   }
 
   return (
     <div className="border-primary rounded-lg border p-4 md:p-6">
       <div className="space-y-4">
-        {/* Show either the player or the picker, never both */}
-        {playerSrc ? (
-          <div>
-            <p className="text-text mb-2 text-sm font-medium">
-              Audio File{!isEdit && <span className="text-error"> *</span>}
-            </p>
-            <MiniAudioPlayer
-              // Remount resets playback when a different file is picked
-              key={playerSrc}
-              src={playerSrc}
-              title={formData.audio?.name || formData.title || "Current audio"}
-              subtitle={
-                formData.audio
-                  ? `${(formData.audio.size / (1024 * 1024)).toFixed(2)} MB`
-                  : "Current audio"
-              }
-              onRemove={() =>
-                setFormData((prev) => ({
-                  ...prev,
-                  audio: null,
-                  duration: "",
-                  existingRemoved: true,
-                }))
-              }
-            />
-          </div>
-        ) : (
-          <FileDropzone
-            label="Audio File"
-            required
-            value={formData.audio}
-            onChange={async (file) => {
-              setFormData((prev) => ({
-                ...prev,
-                audio: file,
-                duration: "",
-              }));
-              setErrors((prev) => ({ ...prev, audio: "", duration: "" }));
-              if (!file) return;
-
-              const duration = await getFileDuration(file);
-              // Ignore the result if another file was picked meanwhile
-              setFormData((prev) =>
-                prev.audio === file
-                  ? { ...prev, duration: duration ? String(duration) : "" }
-                  : prev,
-              );
-            }}
-            accept={{
-              "audio/mpeg": [".mp3"],
-              "audio/mp4": [".m4a"],
-              "audio/x-m4a": [".m4a"],
-            }}
-            maxFileSize={MAX_AUDIO_SIZE_MB}
-            helperText={`MP3 or M4A, up to ${MAX_AUDIO_SIZE_MB}MB`}
-            invalidTypeMessage="Only MP3 and M4A files are allowed"
-            error={errors.audio}
-          />
-        )}
         <FileDropzone
-          label="Cover Image"
+          label="Image"
           // A freshly picked file wins; otherwise show the saved image
           value={formData.image || existingImageUrl}
           onChange={(file) => {
             setFormData((prev) => ({ ...prev, image: file }));
-            setErrors((prev) => ({ ...prev, image: "" }));
+            // Either one satisfies the title-or-image rule
+            setErrors((prev) => ({ ...prev, image: "", title: "" }));
           }}
           accept={IMAGE_ACCEPT}
           maxFileSize={MAX_IMAGE_SIZE_MB}
@@ -152,8 +62,7 @@ const Form = ({
           error={errors.image}
         />
         <CustomInputField
-          label="Keyword"
-          isMandatory={true}
+          label="Title"
           name="title"
           multiline
           value={formData.title}
@@ -170,9 +79,20 @@ const Form = ({
           value={formData.description}
           onChange={handleOnChange}
           maxLength={500}
-          placeholder="Keywords covered in this clip"
+          isMandatory={true}
+          placeholder="Explanation shown on the back of the card"
           error={errors.description}
           showLength
+        />
+        <CustomInputField
+          label="Reference Page Number"
+          isMandatory={true}
+          name="pageReference"
+          value={formData.pageReference}
+          onChange={handleOnChange}
+          maxLength={50}
+          placeholder="e.g. 42"
+          error={errors.pageReference}
         />
         <CustomInputField
           label="Order"
@@ -197,9 +117,11 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
       ? {
           title: revision.title ?? "",
           description: revision.description ?? "",
+          pageReference:
+            revision.pageReference != null
+              ? String(revision.pageReference)
+              : "",
           order: revision.order != null ? String(revision.order) : "",
-          duration: "",
-          audio: null,
           image: null,
         }
       : initialState,
@@ -211,21 +133,10 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { audio, image, description, duration, existingRemoved, ...rest } =
-      formData;
+    const { image, ...rest } = formData;
     const result = isEdit
-      ? updateKeywordRevisionSchema.safeParse({
-          ...rest,
-          description: description.trim(),
-          // Only sent when the audio file is replaced
-          duration: audio ? duration : undefined,
-        })
-      : createKeywordRevisionSchema.safeParse({
-          ...rest,
-          duration,
-          description: description.trim(),
-          chapterId,
-        });
+      ? updateKeywordRevisionSchema.safeParse(rest)
+      : createKeywordRevisionSchema.safeParse({ ...rest, chapterId });
 
     const fieldErrors = {};
     if (!result.success) {
@@ -233,12 +144,12 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
         fieldErrors[err.path.join(".")] = err.message;
       });
     }
-    // Removing the saved audio means a replacement must be picked
-    if (!audio && (!isEdit || existingRemoved)) {
-      fieldErrors.audio = "Audio file is required";
-    } else if (audio && fieldErrors.duration) {
-      // Duration isn't a visible field, so report it against the file
-      fieldErrors.audio = "Could not read the audio duration, try another file";
+    // A card needs a title, an image, or both
+    const hasImage = !!image || (isEdit && !!revision.imageUrl);
+    if (!formData.title.trim() && !hasImage) {
+      const message = "Add a title or an image";
+      fieldErrors.title = message;
+      fieldErrors.image = message;
     }
 
     if (Object.keys(fieldErrors).length) {
@@ -250,7 +161,7 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
 
     setErrors({});
 
-    const success = await onSubmit(result.data, audio, image);
+    const success = await onSubmit(result.data, image);
 
     if (success) {
       handleClose();
@@ -269,7 +180,7 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
       >
         <div className="mb-8 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
           <h1 className="text-text text-xl font-semibold">
-            {isEdit ? "Edit Keyword Revision" : "Add Keyword Revision"}
+            {isEdit ? "Edit Key Term" : "Add Key Term"}
           </h1>
           <button
             type="button"
@@ -287,8 +198,6 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
           setFormData={setFormData}
           errors={errors}
           setErrors={setErrors}
-          isEdit={isEdit}
-          existingAudioUrl={revision?.audioUrl}
           existingImageUrl={revision?.imageUrl}
         />
         <div className="mt-8 flex flex-row items-center justify-end space-x-4 px-4">
@@ -299,7 +208,7 @@ const ModalContent = ({ onClose, chapterId, loading, onSubmit, revision }) => {
             className="text-primary! border-primary border bg-white"
           />
           <CustomButton
-            title={isEdit ? "Update" : "Upload"}
+            title={isEdit ? "Update" : "Save"}
             disabled={loading}
             loading={loading}
             onClick={handleSubmit}

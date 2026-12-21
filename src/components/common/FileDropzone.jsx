@@ -122,9 +122,9 @@ const FileDropzone = ({
   return (
     <div className="flex flex-col gap-1">
       {/* Label */}
-      <div className="text-sm font-medium text-gray-700">
+      <div className="text-sm font-medium text-text">
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-error"> *</span>}
       </div>
 
       {/* Dropzone */}
@@ -133,8 +133,8 @@ const FileDropzone = ({
         className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-10 transition-all duration-200 ${
           isDragActive
             ? "border-primary bg-primary/10 scale-[1.01]"
-            : "hover:border-primary/50 hover:bg-primary/5 border-zinc-300"
-        } ${error ? "border-red-500" : ""} `}
+            : "hover:border-primary/50 hover:bg-primary/5 border-border"
+        } ${error ? "border-error" : ""} `}
       >
         <input {...getInputProps()} />
 
@@ -163,12 +163,12 @@ const FileDropzone = ({
                       className="mb-3 h-32 w-auto rounded-lg object-contain"
                     />
                   )}
-                  <p className="max-w-[90%] truncate text-sm font-semibold text-zinc-800">
+                  <p className="max-w-[90%] truncate text-sm font-semibold text-text">
                     {file.name}
                   </p>
 
                   {file.size && (
-                    <p className="text-xs font-medium text-zinc-500">
+                    <p className="text-xs font-medium text-textSecondary">
                       {formatFileSize(file.size)}
                     </p>
                   )}
@@ -178,13 +178,13 @@ const FileDropzone = ({
           </>
         ) : (
           <>
-            <p className="text-center text-base font-bold text-zinc-700">
+            <p className="text-center text-base font-bold text-text">
               {isDragActive
                 ? "Drop files here!"
                 : "Drop files here or click to browse"}
             </p>
 
-            <p className="text-center text-sm text-zinc-400">
+            <p className="text-center text-sm text-textMuted">
               {helperText ||
                 `${acceptedFormats || "Supported files"} · Max size ${maxFileSize} MB`}
             </p>
@@ -198,7 +198,7 @@ const FileDropzone = ({
       </div>
 
       {/* Error */}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-error">{error}</p>}
     </div>
   );
 };

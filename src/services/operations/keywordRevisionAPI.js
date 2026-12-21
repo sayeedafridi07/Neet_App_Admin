@@ -20,13 +20,12 @@ export const getKeywordRevisions = async (chapterId, params) => {
   return response.data;
 };
 
-// Multipart upload: revision fields + the audio file under "audio", optional cover under "image"
-export const createKeywordRevision = async (body, audioFile, imageFile) => {
+// Multipart upload: key term fields + optional image under "image"
+export const createKeywordRevision = async (body, imageFile) => {
   const formData = new FormData();
   Object.entries(body).forEach(([key, value]) => {
     if (value !== undefined) formData.append(key, value);
   });
-  formData.append("audio", audioFile);
   if (imageFile) formData.append("image", imageFile);
 
   const response = await apiConnector({
@@ -40,13 +39,12 @@ export const createKeywordRevision = async (body, audioFile, imageFile) => {
   return response.data;
 };
 
-// Multipart update: audio and image are optional (only sent when replaced)
-export const updateKeywordRevision = async (id, body, audioFile, imageFile) => {
+// Multipart update: image is only sent when replaced
+export const updateKeywordRevision = async (id, body, imageFile) => {
   const formData = new FormData();
   Object.entries(body).forEach(([key, value]) => {
     if (value !== undefined) formData.append(key, value);
   });
-  if (audioFile) formData.append("audio", audioFile);
   if (imageFile) formData.append("image", imageFile);
 
   const response = await apiConnector({

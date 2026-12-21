@@ -1,7 +1,7 @@
 const FilterTabs = ({ options, selectedFilter, onFilterChange, className = "" }) => {
   return (
     <div
-      className={`inline-flex shrink-0 flex-row items-center self-start rounded-2xl border border-border bg-surface p-1 ${className}`}
+      className={`inline-flex shrink-0 flex-row items-center self-start rounded-2xl border border-border bg-transparent p-1 ${className}`}
     >
       {options.map((option) => (
         <button

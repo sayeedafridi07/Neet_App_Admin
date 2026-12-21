@@ -150,15 +150,15 @@ const ModalContent = ({ onClose, data, loading, onSubmit }) => {
 
   return (
     <div
-      className="bg-secondary/50 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
       onClick={handleClose}
     >
       {/* Modal content box */}
       <div
-        className="bg-surface mx-4 w-full max-w-xl rounded-2xl p-4"
+        className="mx-4 w-full max-w-xl rounded-2xl bg-white p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-border mb-8 flex flex-row items-center justify-between gap-4 border-b pb-4">
+        <div className="mb-8 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
           <h1 className="text-text text-xl font-semibold">
             {isEditMode ? "Edit Chapter" : "Add Chapter"}
           </h1>
@@ -166,7 +166,7 @@ const ModalContent = ({ onClose, data, loading, onSubmit }) => {
             type="button"
             aria-label="Close"
             onClick={handleClose}
-            className="text-textMuted hover:bg-background hover:text-text cursor-pointer rounded-full p-2 transition-all"
+            className="cursor-pointer rounded-full p-2 text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-700"
           >
             <Icon name="X" size={18} />
           </button>
@@ -183,7 +183,7 @@ const ModalContent = ({ onClose, data, loading, onSubmit }) => {
           <CustomButton
             title={"Cancel"}
             onClick={handleClose}
-            className="text-primary! border-primary border bg-transparent"
+            className="text-primary! border-primary border bg-white"
           />
           <CustomButton
             title={isEditMode ? "Update" : "Submit"}

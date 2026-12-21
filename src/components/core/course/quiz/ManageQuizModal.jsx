@@ -40,7 +40,7 @@ const Form = ({
   }
 
   return (
-    <div className="rounded-xl border border-sky-500 bg-white p-4 shadow-md md:p-6">
+    <div className="border-primary rounded-lg border p-4 md:p-6">
       <div className="space-y-4">
         <CustomInputField
           label="Title"

@@ -1,16 +1,12 @@
 import { z } from "zod";
 
+// Title is optional on its own: the modal requires either a title or an image
 const createKeywordRevisionSchema = z.object({
-  title: z.string().trim().min(1, "Keyword is required"),
+  title: z.string().trim(),
 
-  // Always sent; empty string means no description
-  description: z.string().trim(),
+  description: z.string().trim().min(1, "Description is required"),
 
-  // Read from the picked file's metadata, not typed by the user
-  duration: z.coerce
-    .number()
-    .int()
-    .min(1, "Duration must be a positive number of seconds"),
+  pageReference: z.string().trim().min(1, "Reference page number is required"),
 
   order: z.coerce
     .number()
@@ -22,10 +18,8 @@ const createKeywordRevisionSchema = z.object({
   chapterId: z.uuid("Invalid chapter ID"),
 });
 
-const updateKeywordRevisionSchema = createKeywordRevisionSchema
-  .omit({ chapterId: true })
-  .partial()
-  // Always sent; empty string clears the description
-  .required({ description: true });
+const updateKeywordRevisionSchema = createKeywordRevisionSchema.omit({
+  chapterId: true,
+});
 
 export { createKeywordRevisionSchema, updateKeywordRevisionSchema };

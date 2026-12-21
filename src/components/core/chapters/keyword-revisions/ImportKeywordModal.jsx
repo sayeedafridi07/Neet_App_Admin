@@ -48,8 +48,8 @@ const ImportKeywordModal = ({ isOpen, onClose, loading, onSubmit }) => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
-          <h1 className="text-text text-xl font-semibold">Import Keywords</h1>
+        <div className="mb-8 flex flex-row items-center justify-between gap-4 border-b border-gray-200 pb-4">
+          <h1 className="text-text text-xl font-semibold">Import Key Terms</h1>
 
           <button
             type="button"
@@ -85,7 +85,7 @@ const ImportKeywordModal = ({ isOpen, onClose, loading, onSubmit }) => {
         */}
 
           {/* File Upload */}
-          <div className="border-primary rounded-xl border p-4 shadow-md md:p-6">
+          <div className="border-primary rounded-lg border p-4 md:p-6">
             <FileDropzone
               label="Upload File"
               required
@@ -98,10 +98,13 @@ const ImportKeywordModal = ({ isOpen, onClose, loading, onSubmit }) => {
                 "application/vnd.ms-excel": [".xls"],
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
                   [".xlsx"],
+                "application/msword": [".doc"],
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+                  [".docx"],
               }}
               maxFileSize={10}
-              invalidTypeMessage="Only Excel and CSV files are accepted"
-              helperText="CSV, XLS, XLSX files only · Max size 10 MB"
+              invalidTypeMessage="Only Excel, CSV and Word files are accepted"
+              helperText="CSV, XLS, XLSX, DOC, DOCX files only · Max size 10 MB"
             />
           </div>
         </div>
