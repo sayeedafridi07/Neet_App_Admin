@@ -137,12 +137,12 @@ function KeywordSection({ chapterId }) {
     useMutation({
       mutationFn: (file) => importKeywordRevisions(chapterId, file),
       onSuccess: (res) => {
-        toast.success(res?.message || "Keywords imported successfully");
+        toast.success(res?.message || "Keyterms imported successfully");
         invalidate();
       },
       onError: (error) => {
         toast.error(
-          error?.response?.data?.message || "Could not import keywords",
+          error?.response?.data?.message || "Could not import keyterms",
         );
       },
     });
@@ -171,12 +171,12 @@ function KeywordSection({ chapterId }) {
   const { mutate: deleteKeywordMutation, isPending: isDeleting } = useMutation({
     mutationFn: deleteKeywordRevision,
     onSuccess: () => {
-      toast.success("Keyword deleted successfully");
+      toast.success("Keyterm deleted successfully");
       closeDeleteModal();
       invalidate();
     },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || "Could not delete keyword");
+      toast.error(error?.response?.data?.message || "Could not delete keyterm");
     },
   });
 
@@ -207,7 +207,7 @@ function KeywordSection({ chapterId }) {
     onSuccess: (res, { ids, isActive }) => {
       const count = res?.data?.updated ?? ids.length;
       toast.success(
-        `${isActive ? "Activated" : "Deactivated"} ${count} keyword${count === 1 ? "" : "s"}`,
+        `${isActive ? "Activated" : "Deactivated"} ${count} keyterm${count === 1 ? "" : "s"}`,
       );
       setSelectedIds([]);
       invalidate();
@@ -222,7 +222,7 @@ function KeywordSection({ chapterId }) {
       mutationFn: bulkDeleteKeywordRevisions,
       onSuccess: (res, ids) => {
         const count = res?.data?.deleted ?? ids.length;
-        toast.success(`Deleted ${count} keyword${count === 1 ? "" : "s"}`);
+        toast.success(`Deleted ${count} keyterm${count === 1 ? "" : "s"}`);
         setSelectedIds([]);
         setShowBulkDeleteModal(false);
         // Step back if the current page is now empty
@@ -233,7 +233,7 @@ function KeywordSection({ chapterId }) {
       },
       onError: (error) => {
         toast.error(
-          error?.response?.data?.message || "Could not delete keywords",
+          error?.response?.data?.message || "Could not delete keyterms",
         );
       },
     },
@@ -455,7 +455,7 @@ function KeywordSection({ chapterId }) {
             <EmptyState
               icon="Search"
               title="No matching results found"
-              description="No keywords match your search query. Try different keywords."
+              description="No keyterms match your search query. Try different keyterms."
               action={
                 <button
                   onClick={clearSearch}
@@ -468,7 +468,7 @@ function KeywordSection({ chapterId }) {
           ) : (
             <>
               <Icon
-                name="Layers"
+                name="Key"
                 className="text-textMuted mb-3 h-12 w-12 sm:mb-4 sm:h-16 sm:w-16"
               />
               <h3 className="text-text text-lg font-medium sm:text-xl">
@@ -506,9 +506,9 @@ function KeywordSection({ chapterId }) {
         onClose={closeDeleteModal}
         onDelete={handleDeleteKeyword}
         loading={isDeleting}
-        title={`Delete Keyword${selectedItem?.title ? `: ${selectedItem.title}` : ""}`}
+        title={`Delete Keyterm${selectedItem?.title ? `: ${selectedItem.title}` : ""}`}
       >
-        Are you sure you want to delete this keyword? This action cannot be
+        Are you sure you want to delete this keyterm? This action cannot be
         undone.
       </DeleteModal>
 
@@ -518,9 +518,9 @@ function KeywordSection({ chapterId }) {
         onClose={() => setShowBulkDeleteModal(false)}
         onDelete={() => selectedIds.length && bulkDeleteMutation(selectedIds)}
         loading={isBulkDeleting}
-        title="Delete Keywords"
+        title="Delete Keyterms"
       >
-        Are you sure you want to delete {selectedIds.length} selected keyword
+        Are you sure you want to delete {selectedIds.length} selected keyterm
         {selectedIds.length === 1 ? "" : "s"}? This action cannot be undone.
       </DeleteModal>
     </div>

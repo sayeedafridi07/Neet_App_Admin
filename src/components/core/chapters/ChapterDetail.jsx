@@ -10,7 +10,7 @@ import QuizSection from "./quizzes/QuizSection";
 
 const TABS = [
   { title: "Lecture" },
-  { title: "Keywords" },
+  { title: "Key Terms" },
   { title: "Quiz & Questions" },
 ];
 

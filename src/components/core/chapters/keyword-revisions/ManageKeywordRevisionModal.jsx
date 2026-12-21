@@ -64,10 +64,9 @@ const Form = ({
         <CustomInputField
           label="Title"
           name="title"
-          multiline
           value={formData.title}
           onChange={handleOnChange}
-          maxLength={500}
+          maxLength={100}
           placeholder="e.g. Mitochondria"
           error={errors.title}
           showLength
