@@ -5,6 +5,10 @@ import Icon from "../../common/Icon";
 const KPICards = ({ data }) => {
   const navigate = useNavigate();
   const { isSuperAdmin } = usePermissions();
+
+  console.log('====================================');
+  console.log(data);
+  console.log('====================================');
   
   const num = (v) =>
     typeof v === "number" ? v : (v?.total ?? v?.count ?? 0);

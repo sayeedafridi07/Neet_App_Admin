@@ -1,22 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import logo from "../assets/images/g-logo.png";
 import CustomButton from "../components/common/CustomButton";
 import ProfileDropdown from "../components/core/auth/ProfileDropDown";
-import { getAppBySlug } from "../data/apps";
-import { getApps } from "../services/operations/appAPI";
+import { useMyApps } from "../hooks/useMyApps";
 
 const GRID_CLASS =
   "mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-8";
-
-// The API decides which apps are listed; icons and native language names are
-// local. Inactive apps are hidden, as the API rejects requests for them, and
-// apps without a local entry are skipped, as they have no route.
-const withBranding = (apps) =>
-  apps.flatMap((app) => {
-    const branding = getAppBySlug(app.slug);
-    return app.isActive && branding ? [{ ...branding, name: app.name }] : [];
-  });
 
 function AppGridSkeleton() {
   return (
@@ -59,19 +48,7 @@ function AppTile({ app }) {
 function SelectApp() {
   const profile = JSON.parse(localStorage.getItem("profile") || "null");
 
-  const {
-    data: apps = [],
-    isPending,
-    isError,
-    refetch,
-  } = useQuery({
-    // The list depends on who is logged in
-    queryKey: ["apps", profile?.email],
-    queryFn: getApps,
-    select: (response) => withBranding(response?.data || []),
-    // App Management has a separate cache, so always check for its changes
-    staleTime: 0,
-  });
+  const { data: apps = [], isPending, isError, refetch } = useMyApps();
 
   const renderApps = () => {
     if (isPending) return <AppGridSkeleton />;
