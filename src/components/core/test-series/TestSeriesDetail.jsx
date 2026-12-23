@@ -75,7 +75,7 @@ function TestSeriesDetail() {
     onSuccess: () => {
       toast.success("Test series deleted successfully");
       invalidate();
-      navigate("/dashboard/test-series");
+      navigate("../test-series");
     },
     onError: (error) => {
       toast.error(

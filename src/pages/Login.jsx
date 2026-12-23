@@ -8,7 +8,7 @@ import CustomButton from "../components/common/CustomButton";
 import CustomInputField from "../components/common/CustomInputField";
 
 import { login } from "../services/operations/authAPI";
-import logo from "../assets/images/logo.png";
+import logo from "../assets/images/g-logo.png";
 import backgroundImage from "../assets/images/bg.webp";
 import { loginSchema } from "../schemas/auth.schema";
 import { useNavigate } from "react-router-dom";
@@ -57,8 +57,8 @@ function Login() {
 
       toast.success("Login successful!");
 
-      // navigate to dashboard
-      navigate("/dashboard");
+      // navigate to app selection
+      navigate("/", { replace: true });
     },
 
     onError: (error) => {
@@ -122,17 +122,18 @@ function Login() {
           <div className="bg-background rounded-2xl px-8 py-10 shadow-2xl sm:px-10">
             <img
               src={logo}
-              className="mx-auto block h-16 w-auto cursor-pointer object-cover"
+              alt="Gemi"
+              className="mx-auto mb-4 block h-16 w-auto cursor-pointer object-cover"
             />
 
             <div className="text-center">
               <h1 className="text-text font-serif text-3xl leading-tight">
-                Admin console
+                Admin Portal
               </h1>
 
               <p className="font-inter text-textSecondary mt-2 text-sm">
-                Sign in to manage courses, students and content for the NEET
-                App.
+                Sign in to manage your apps, courses, students and learning
+                content.
               </p>
             </div>
 

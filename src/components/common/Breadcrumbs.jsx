@@ -4,7 +4,8 @@ import Icon from "./Icon";
 
 const Breadcrumbs = () => {
   const location = useLocation();
-  const pathnames = location.pathname.split("/").filter((x) => x);
+  // First segment is the app slug; it prefixes links but is not a crumb
+  const [appSlug, ...pathnames] = location.pathname.split("/").filter((x) => x);
 
   const getBreadcrumbLabel = (segment) => {
     if (
@@ -28,14 +29,14 @@ const Breadcrumbs = () => {
   return (
     <nav className="flex min-w-0 items-center gap-2 text-base leading-6 text-text font-roboto">
       <Link
-        to="/dashboard"
+        to={`/${appSlug}/dashboard`}
         aria-label="Go to dashboard"
         className="shrink-0 text-textSecondary transition-colors hover:text-text"
       >
         <Icon name="House" size={16} />
       </Link>
       {pathnames.map((segment, index) => {
-        const routeTo = `/${pathnames.slice(0, index + 1).join("/")}`;
+        const routeTo = `/${appSlug}/${pathnames.slice(0, index + 1).join("/")}`;
         const isLast = index === pathnames.length - 1;
         const label = getBreadcrumbLabel(segment);
 

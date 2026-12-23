@@ -234,7 +234,7 @@ function TestSeries() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() =>
-                          navigate(`/dashboard/test-series/${quiz.id}`)
+                          navigate(`${quiz.id}`)
                         }
                         className="group hover:bg-primary/10 cursor-pointer rounded-full p-2 transition"
                         title="View Details & Questions"

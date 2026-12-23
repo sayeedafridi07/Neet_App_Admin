@@ -20,6 +20,10 @@ export const adminEndpoints = {
   DELETE_ADMIN_API: "/admins",
 };
 
+export const appEndpoints = {
+  APPS_API: "/apps",
+};
+
 export const subjectEndpoints = {
   GET_SUBJECTS_API: "/subjects",
   CREATE_SUBJECT_API: "/subjects",

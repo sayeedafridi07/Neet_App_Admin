@@ -32,6 +32,7 @@ const tableColumns = [
   "SNO",
   "Name",
   "Email",
+  "Apps",
   "Created At",
   "Updated At",
   "Status",
@@ -180,6 +181,11 @@ function Admin() {
                   </TD>
                   <TD className="text-text text-sm">
                     {admin.email}
+                  </TD>
+                  <TD className="text-text min-w-56 text-sm whitespace-normal!">
+                    {admin.apps?.length
+                      ? admin.apps.map((app) => app.name).join(", ")
+                      : "—"}
                   </TD>
                   <TD className="text-text text-sm">
                     {moment(admin.createdAt).format("DD MMM YYYY, hh:mm A")}

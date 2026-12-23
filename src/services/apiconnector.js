@@ -1,5 +1,6 @@
 import axios from "axios";
 import toast from "react-hot-toast";
+import { getAppFromPath } from "../data/apps";
 
 const ENABLE_API_LOGS = true;
 
@@ -21,6 +22,12 @@ axiosInstance.interceptors.request.use(
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    const app = getAppFromPath(window.location.pathname);
+
+    if (app) {
+      config.headers["x-app"] = app.slug;
     }
 
     if (ENABLE_API_LOGS) {
@@ -77,7 +84,7 @@ axiosInstance.interceptors.response.use(
       localStorage.removeItem("accessToken");
 
       setTimeout(() => {
-        window.location.href = "/";
+        window.location.href = "/login";
       }, 1000);
 
       toast.error("Session expired. Please login again.", {

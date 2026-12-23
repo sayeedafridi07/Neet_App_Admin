@@ -4,7 +4,7 @@ export const sidebarLinks = [
   {
     id: 1,
     name: "Dashboard",
-    path: "/dashboard",
+    path: ".",
     icon: "LayoutDashboard",
   },
   {
@@ -12,6 +12,13 @@ export const sidebarLinks = [
     name: "Admin Management",
     path: "admins",
     icon: "UserCheck",
+    role: ROLES.SUPER_ADMIN,
+  },
+  {
+    id: 11,
+    name: "App Management",
+    path: "apps",
+    icon: "LayoutGrid",
     role: ROLES.SUPER_ADMIN,
   },
   {

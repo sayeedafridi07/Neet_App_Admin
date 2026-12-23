@@ -1,5 +1,5 @@
 // A simple reusable ToggleSwitch component for boolean values
-function ToggleSwitch({ label, name, checked, onChange, disabled = false }) {
+function ToggleSwitch({ label, ariaLabel, name, checked, onChange, disabled = false }) {
   return (
     <div className="flex flex-col">
       {label && (
@@ -10,6 +10,7 @@ function ToggleSwitch({ label, name, checked, onChange, disabled = false }) {
           <input
             type="checkbox"
             name={name}
+            aria-label={ariaLabel}
             className="sr-only peer"
             checked={checked}
             onChange={onChange}

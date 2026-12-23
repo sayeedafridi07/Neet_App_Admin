@@ -37,6 +37,29 @@
 
   --font-sans: "Manrope", sans-serif;
 }
+
+/* Loading placeholder with a light band sweeping across it */
+@utility shimmer {
+  background: linear-gradient(
+      100deg,
+      var(--color-border) 40%,
+      var(--color-surface) 50%,
+      var(--color-border) 60%
+    )
+    100% 0 / 300% 100%;
+  animation: shimmer 1.5s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 0 0;
+  }
+}
+
 /* Chrome, Safari, Edge, Opera */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {

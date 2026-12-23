@@ -28,7 +28,7 @@ export default function ProfileDropdown({ profile }) {
 
       toast.success("Logged out successfully");
 
-      navigate("/", { replace: true });
+      navigate("/login", { replace: true });
     },
 
     onError: (error) => {
@@ -45,7 +45,7 @@ export default function ProfileDropdown({ profile }) {
           "Unable to reach the server. You have been logged out locally.",
       );
 
-      navigate("/", { replace: true });
+      navigate("/login", { replace: true });
     },
   });
 

@@ -30,18 +30,18 @@ const KPICards = ({ data }) => {
     {
       title: "Active Subscribers",
       value: num(data?.activeSubscribers),
-      route: "/",
+      route: ".",
     },
     {
       title: "Quiz Attempts",
       value: num(data?.quizAttempts),
-      route: "/",
+      route: ".",
     },
     {
       title: "Revenue",
       value: formatINR(data?.revenue?.total ?? data?.totalRevenue ?? 0),
       subText: `${formatINR(data?.revenue?.thisMonth ?? data?.thisMonthRevenue ?? 0)} this month`,
-      route: "/",
+      route: ".",
     },
   ];
 

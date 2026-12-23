@@ -275,7 +275,7 @@ function Chapters() {
                     <CustomButton
                       title="Open Chapter"
                       onClick={() =>
-                        navigate(`/dashboard/chapters/${chapter.slug}`)
+                        navigate(chapter.slug)
                       }
                       className="py-1.5! text-sm! whitespace-nowrap"
                     />

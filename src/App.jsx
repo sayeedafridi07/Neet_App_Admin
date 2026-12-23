@@ -1,5 +1,7 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Admin from "./components/core/admin/Admin";
+import Apps from "./components/core/apps/Apps";
+import AppScope from "./components/core/apps/AppScope";
 import OpenRoute from "./components/core/auth/OpenRoute";
 import PrivateRoute from "./components/core/auth/PrivateRoute";
 import ChapterDetail from "./components/core/chapters/ChapterDetail";
@@ -17,15 +19,18 @@ import Layout from "./components/layout/Layout";
 import { usePermissions } from "./hooks/usePermissions";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import SelectApp from "./pages/SelectApp";
 
 function App() {
+  // Re-render on navigation so the role is re-read after login
+  useLocation();
   const { isSuperAdmin } = usePermissions();
 
   return (
     <Routes>
       {/* Public Route */}
       <Route
-        path="/"
+        path="/login"
         element={
           <OpenRoute>
             <Login />
@@ -35,38 +40,52 @@ function App() {
 
       {/* Private Routes */}
       <Route
-        path="/dashboard"
+        path="/"
         element={
           <PrivateRoute>
-            <Layout />
+            <SelectApp />
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/:appSlug"
+        element={
+          <PrivateRoute>
+            <AppScope />
           </PrivateRoute>
         }
       >
-        {/* Dashboard Home */}
-        <Route index element={<Dashboard />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
 
-        {isSuperAdmin && (
-          <>
-            <Route path="admins" element={<Admin />} />
-            {/* <Route path="courses/manage-course" element={<ManageCourse />} /> */}
-          </>
-        )}
+        <Route path="dashboard" element={<Layout />}>
+          {/* Dashboard Home */}
+          <Route index element={<Dashboard />} />
 
-        <Route path="students" element={<Student />} />
+          {isSuperAdmin && (
+            <>
+              <Route path="admins" element={<Admin />} />
+              <Route path="apps" element={<Apps />} />
+              {/* <Route path="courses/manage-course" element={<ManageCourse />} /> */}
+            </>
+          )}
 
-        <Route path="classes" element={<Classes />} />
-        <Route path="subjects" element={<Subjects />} />
-        <Route path="chapters" element={<Chapters />} />
-        <Route path="chapters/:chapterSlug" element={<ChapterDetail />} />
+          <Route path="students" element={<Student />} />
 
-        <Route path="test-series" element={<TestSeries />} />
-        <Route path="test-series/:quizId" element={<TestSeriesDetail />} />
+          <Route path="classes" element={<Classes />} />
+          <Route path="subjects" element={<Subjects />} />
+          <Route path="chapters" element={<Chapters />} />
+          <Route path="chapters/:chapterSlug" element={<ChapterDetail />} />
 
-        <Route path="subscriptions" element={<Subscriptions />} />
+          <Route path="test-series" element={<TestSeries />} />
+          <Route path="test-series/:quizId" element={<TestSeriesDetail />} />
 
-        <Route path="support" element={<SupportTickets />} />
+          <Route path="subscriptions" element={<Subscriptions />} />
 
-        <Route path="notifications" element={<Notifications />} />
+          <Route path="support" element={<SupportTickets />} />
+
+          <Route path="notifications" element={<Notifications />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />
