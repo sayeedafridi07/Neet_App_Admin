@@ -1,3 +1,4 @@
+import { setTokens } from "../services/apiconnector";
 import { useState } from "react";
 
 import { useMutation } from "@tanstack/react-query";
@@ -32,14 +33,15 @@ function Login() {
 
     onSuccess: (data) => {
       const token = data?.data?.accessToken;
+      const refreshToken = data?.data?.refreshToken;
       const user = data?.data?.user;
 
-      if (!token || !user) {
+      if (!token || !refreshToken || !user) {
         toast.error("Login failed. User details not received.");
         return;
       }
 
-      localStorage.setItem("accessToken", token);
+      setTokens({ accessToken: token, refreshToken });
       localStorage.setItem("profile", JSON.stringify(user));
 
       if (formData.rememberMe) {

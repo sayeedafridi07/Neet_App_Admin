@@ -20,10 +20,6 @@ export default function ProfileDropdown({ profile }) {
     mutationFn: logout,
 
     onSuccess: () => {
-      // Clear local auth data
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("user");
-
       setOpen(false);
 
       toast.success("Logged out successfully");
@@ -34,10 +30,7 @@ export default function ProfileDropdown({ profile }) {
     onError: (error) => {
       console.error("Logout failed:", error);
 
-      // Even if API fails, logout locally
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("user");
-
+      // Tokens are already cleared by logout(); just navigate away.
       setOpen(false);
 
       toast.error(

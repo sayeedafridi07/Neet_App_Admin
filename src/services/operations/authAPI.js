@@ -1,4 +1,4 @@
-import { apiConnector } from "../apiconnector";
+import { apiConnector, clearTokens } from "../apiconnector";
 import { authEndpoints } from "../apis";
 
 const { LOGIN_API, LOGOUT_API } = authEndpoints;
@@ -14,10 +14,16 @@ export const login = async (bodyData) => {
 };
 
 export const logout = async () => {
-  const response = await apiConnector({
-    method: "POST",
-    url: LOGOUT_API,
-  });
+  try {
+    const response = await apiConnector({
+      method: "POST",
+      url: LOGOUT_API,
+    });
 
-  return response.data;
+    return response.data;
+  } finally {
+    // Clear tokens whether or not the server call succeeded.
+    clearTokens();
+    localStorage.removeItem("profile");
+  }
 };
