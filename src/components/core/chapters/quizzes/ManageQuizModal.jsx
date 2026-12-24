@@ -1,5 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
+import useIsJee from "../../../../hooks/useIsJee";
 import {
   createChapterQuizSchema,
   createTestSeriesQuizSchema,
@@ -27,6 +28,8 @@ const Form = ({
   errors,
   setErrors,
   showTitle,
+  showDescription,
+  showTestSeriesFields,
   showSubjectConfig,
   subject,
 }) => {
@@ -52,18 +55,20 @@ const Form = ({
             error={errors.title}
           />
         )}
-        <CustomInputField
-          label="Description"
-          name="description"
-          multiline
-          value={formData.description}
-          onChange={handleOnChange}
-          maxLength={500}
-          placeholder="What this quiz covers"
-          error={errors.description}
-          showLength
-        />
-        {showTitle && (
+        {showDescription && (
+          <CustomInputField
+            label="Description"
+            name="description"
+            multiline
+            value={formData.description}
+            onChange={handleOnChange}
+            maxLength={500}
+            placeholder="What this quiz covers"
+            error={errors.description}
+            showLength
+          />
+        )}
+        {showTestSeriesFields && (
           <CustomInputField
             label="Order"
             isMandatory={true}
@@ -75,7 +80,7 @@ const Form = ({
             error={errors.order}
           />
         )}
-        {showTitle && (
+        {showTestSeriesFields && (
           <CustomInputField
             label="Duration (minutes)"
             isMandatory={true}
@@ -153,6 +158,9 @@ const ModalContent = ({
 }) => {
   const isEdit = !!quiz;
   const isTestSeries = type === "TEST_SERIES";
+  const isJee = useIsJee();
+  // JEE chapter quizzes are named and described; NEET ones take the chapter name
+  const showTitleAndDescription = isTestSeries || isJee;
   const [formData, setFormData] = useState(
     isEdit
       ? {
@@ -178,9 +186,11 @@ const ModalContent = ({
     const payload = {
       ...rest,
       // Empty fields are treated as not provided; an edit sends "" to clear
-      description: isEdit
-        ? description.trim()
-        : description.trim() || undefined,
+      description: !showTitleAndDescription
+        ? undefined
+        : isEdit
+          ? description.trim()
+          : description.trim() || undefined,
       // Chapter practice duration comes from the subject, chosen at start
       durationMinutes:
         !isTestSeries || durationMinutes === "" ? undefined : durationMinutes,
@@ -252,7 +262,9 @@ const ModalContent = ({
           setFormData={setFormData}
           errors={errors}
           setErrors={setErrors}
-          showTitle={isTestSeries}
+          showTitle={showTitleAndDescription}
+          showDescription={showTitleAndDescription}
+          showTestSeriesFields={isTestSeries}
           // Hidden while adding a chapter quiz; shown read-only when editing
           showSubjectConfig={!isTestSeries && isEdit}
           subject={subject}

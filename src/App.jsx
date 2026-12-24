@@ -6,6 +6,7 @@ import OpenRoute from "./components/core/auth/OpenRoute";
 import PrivateRoute from "./components/core/auth/PrivateRoute";
 import ChapterDetail from "./components/core/chapters/ChapterDetail";
 import Chapters from "./components/core/chapters/Chapters";
+import ChapterQuizDetail from "./components/core/chapters/quizzes/ChapterQuizDetail";
 import Classes from "./components/core/classes/Classes";
 import Dashboard from "./components/core/dashboard/Dashboard";
 import Student from "./components/core/student/Student";
@@ -76,6 +77,10 @@ function App() {
           <Route path="subjects" element={<Subjects />} />
           <Route path="chapters" element={<Chapters />} />
           <Route path="chapters/:chapterSlug" element={<ChapterDetail />} />
+          <Route
+            path="chapters/:chapterSlug/:quizId"
+            element={<ChapterQuizDetail />}
+          />
 
           <Route path="test-series" element={<TestSeries />} />
           <Route path="test-series/:quizId" element={<TestSeriesDetail />} />

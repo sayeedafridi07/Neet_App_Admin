@@ -7,7 +7,13 @@ const Breadcrumbs = () => {
   // First segment is the app slug; it prefixes links but is not a crumb
   const [appSlug, ...pathnames] = location.pathname.split("/").filter((x) => x);
 
-  const getBreadcrumbLabel = (segment) => {
+  const getBreadcrumbLabel = (rawSegment) => {
+    let segment = rawSegment;
+    try {
+      segment = decodeURIComponent(rawSegment);
+    } catch {
+      // malformed encoding; fall back to raw segment
+    }
     if (
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
         segment
