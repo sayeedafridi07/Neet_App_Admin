@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Admin from "./components/core/admin/Admin";
+import Analytics from "./components/core/analytics/Analytics";
 import Apps from "./components/core/apps/Apps";
 import AppScope from "./components/core/apps/AppScope";
 import OpenRoute from "./components/core/auth/OpenRoute";
@@ -72,6 +73,7 @@ function App() {
           )}
 
           <Route path="students" element={<Student />} />
+          <Route path="analytics" element={<Analytics />} />
 
           <Route path="classes" element={<Classes />} />
           <Route path="subjects" element={<Subjects />} />

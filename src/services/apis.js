@@ -89,6 +89,11 @@ export const dashboardEndpoints = {
   GET_ACTIVE_USERS_API: "/dashboard/active-users",
 };
 
+// ANALYTICS ENDPOINTS
+export const analyticsEndpoints = {
+  STUDENTS_PERFORMANCE_API: "/analytics/students",
+};
+
 // USER ENDPOINTS
 export const userEndpoints = {
   CREATE_USER_API: "/users",

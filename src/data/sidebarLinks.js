@@ -28,6 +28,12 @@ export const sidebarLinks = [
     icon: "Users",
   },
   {
+    id: 12,
+    name: "Student Analytics",
+    path: "analytics",
+    icon: "ChartColumn",
+  },
+  {
     id: 4,
     name: "Class Management",
     path: "classes",
