@@ -1,17 +1,24 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { useSearchParams } from "react-router-dom";
 import { getStudentsPerformance } from "../../../services/operations/analyticsAPI";
 import { getChapters } from "../../../services/operations/chapterAPI";
 import { getClasses } from "../../../services/operations/classAPI";
 import { getSubjects } from "../../../services/operations/subjectAPI";
+import { downloadCsv, fetchAllRows } from "../../../utils/exportCsv";
 import CustomButton from "../../common/CustomButton";
 import Dropdown from "../../common/Dropdown";
 import FilterTabs from "../../common/FilterTabs";
 import Pagination from "../../common/Pagination";
 import SearchInput from "../../common/SearchInput";
 import AnalyticsOverview from "./AnalyticsOverview";
-import { DEFAULT_PERIOD, periodOptions, rowsPerPageOptions } from "./constants";
+import {
+  DEFAULT_PERIOD,
+  exportColumns,
+  periodOptions,
+  rowsPerPageOptions,
+} from "./constants";
 import StudentsPerformanceTable from "./StudentsPerformanceTable";
 
 // Sentinel filter value meaning "don't filter on this field"
@@ -76,6 +83,33 @@ function Analytics() {
   });
   const { overview, students = [], pagination = {} } = response?.data || {};
   const { total = 0, page = 1, limit = 20, totalPages = 0 } = pagination;
+
+  // ─── Export ───────────────────────────────────────────────────────────────
+  const { mutate: exportStudents, isPending: isExporting } = useMutation({
+    mutationFn: () =>
+      fetchAllRows(async (page) => {
+        // Same filters and sorting as the table. The API's max limit is 100.
+        const { data } = await getStudentsPerformance({
+          ...performanceQuery,
+          page,
+          limit: 100,
+        });
+        return { rows: data.students, totalPages: data.pagination.totalPages };
+      }),
+    onSuccess: (allStudents) => {
+      downloadCsv({
+        rows: allStudents,
+        columns: exportColumns,
+        fileName: `student-analytics-${period}`,
+      });
+      toast.success(`${allStudents.length} students exported`);
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message || "Could not export students",
+      );
+    },
+  });
 
   // ─── Handlers ─────────────────────────────────────────────────────────────
   const updateQuery = (changes) =>
@@ -177,12 +211,22 @@ function Analytics() {
             </div>
           )}
 
-          <SearchInput
-            placeholder="Search by name, phone, city and school..."
-            onSearch={(search) => updateQuery({ search })}
-            resultCount={query.search && !isPlaceholderData ? total : null}
-            className="mt-8 mb-6 w-full lg:max-w-xl"
-          />
+          <div className="mt-8 mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <SearchInput
+              placeholder="Search by name, phone, city and school..."
+              onSearch={(search) => updateQuery({ search })}
+              resultCount={query.search && !isPlaceholderData ? total : null}
+              className="w-full lg:max-w-xl"
+            />
+            <CustomButton
+              title="Export CSV"
+              iconName="Download"
+              loading={isExporting}
+              disabled={total === 0}
+              onClick={() => exportStudents()}
+              className="self-start lg:self-auto"
+            />
+          </div>
 
           <StudentsPerformanceTable
             students={students}

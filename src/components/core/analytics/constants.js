@@ -1,3 +1,5 @@
+import { formatExportDate } from "../../../utils/exportCsv";
+
 export const DEFAULT_PERIOD = "30d";
 
 export const periodOptions = [
@@ -67,3 +69,22 @@ export const tableColumns = [
   { label: "City" },
   { label: "Target Year" },
 ];
+
+// CSV column title -> how to get its value from a student
+export const exportColumns = {
+  Student: (s) => s.name || "Unnamed student",
+  Phone: (s) => s.phone,
+  Status: (s) => (s.isActive ? "Active" : "Inactive"),
+  Level: (s) => performanceLevels[s.performanceLevel]?.label,
+  "Accuracy (%)": (s) => s.accuracy,
+  "Average Score": (s) => s.averageScore,
+  "Total Score": (s) => s.totalScore,
+  Quizzes: (s) => s.completedAttempts,
+  Correct: (s) => s.correctAnswers,
+  Wrong: (s) => s.wrongAnswers,
+  Skipped: (s) => s.skippedAnswers,
+  "Last Attempt": (s) => formatExportDate(s.lastAttemptAt),
+  School: (s) => s.schoolName,
+  City: (s) => s.city,
+  "Target Year": (s) => s.targetYear,
+};

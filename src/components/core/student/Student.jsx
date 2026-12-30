@@ -10,6 +10,11 @@ import {
   resetStudentDevice,
   toggleStudentStatus,
 } from "../../../services/operations/studentAPI";
+import {
+  downloadCsv,
+  fetchAllRows,
+  formatExportDate,
+} from "../../../utils/exportCsv";
 import CustomButton from "../../common/CustomButton";
 import DeleteModal from "../../common/DeleteModal";
 import ManageStudentModal from "./ManageStudentModal";
@@ -45,6 +50,21 @@ const tableColumns = [
   "Action",
 ];
 
+// Column title -> how to get its value from a student
+const exportColumns = {
+  Name: (s) => s.name,
+  Phone: (s) => s.phone,
+  "Target Year": (s) => s.targetYear,
+  School: (s) => s.schoolName,
+  City: (s) => s.city,
+  "Profile Completed": (s) => (s.profileComplete ? "Yes" : "No"),
+  Premium: (s) => (s.isPremium ? "Premium" : "Free"),
+  "Device ID": (s) => s.deviceId,
+  "Created At": (s) => formatExportDate(s.createdAt),
+  "Updated At": (s) => formatExportDate(s.updatedAt),
+  Status: (s) => (s.isActive ? "Active" : "Inactive"),
+};
+
 function Student() {
   const { isSuperAdmin } = usePermissions();
   const [manageModal, setManageModal] = useState({ open: false, data: null });
@@ -77,6 +97,32 @@ function Student() {
   const handleLimitChange = (limit) => {
     setQuery((prev) => ({ ...prev, page: 1, limit }));
   };
+
+  // ─── Export ───────────────────────────────────────────────────────────────
+  const { mutate: exportStudents, isPending: isExporting } = useMutation({
+    mutationFn: () =>
+      fetchAllRows(async (page) => {
+        const { data } = await getStudents({
+          page,
+          limit: 500,
+          search: query.search,
+        });
+        return { rows: data.users, totalPages: data.pagination.totalPages };
+      }),
+    onSuccess: (allStudents) => {
+      downloadCsv({
+        rows: allStudents,
+        columns: exportColumns,
+        fileName: "students",
+      });
+      toast.success(`${allStudents.length} students exported`);
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message || "Could not export students",
+      );
+    },
+  });
 
   // ─── Delete ───────────────────────────────────────────────────────────────
   const openDeleteModal = (item) => {
@@ -113,7 +159,7 @@ function Student() {
   });
 
   const { mutate: toggleStudentStatusMutation } = useMutation({
-    mutationFn: toggleStudentStatus,
+    mutationFn: ({ id, isActive }) => toggleStudentStatus(id, { isActive }),
     onSuccess: () => {
       toast.success("Status updated successfully");
       queryClient.invalidateQueries({ queryKey: ["students"] });
@@ -132,10 +178,8 @@ function Student() {
     resetStudentDeviceMutation(item.id);
   };
 
-  const handleToggleStatus = async (item) => {
-    toggleStudentStatusMutation(item.id, {
-      isActive: !item.isActive,
-    });
+  const handleToggleStatus = (item) => {
+    toggleStudentStatusMutation({ id: item.id, isActive: !item.isActive });
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
@@ -146,11 +190,20 @@ function Student() {
         <h1 className="font-roboto text-text text-xl font-semibold md:text-3xl">
           Student Management
         </h1>
-        <CustomButton
-          title="Add Student"
-          iconName="Plus"
-          onClick={() => setManageModal({ open: true, data: null })}
-        />
+        <div className="flex flex-wrap gap-3">
+          <CustomButton
+            title="Export CSV"
+            iconName="Download"
+            loading={isExporting}
+            disabled={total === 0}
+            onClick={() => exportStudents()}
+          />
+          <CustomButton
+            title="Add Student"
+            iconName="Plus"
+            onClick={() => setManageModal({ open: true, data: null })}
+          />
+        </div>
       </div>
 
       <div className="mb-6">
